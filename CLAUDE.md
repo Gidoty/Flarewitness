@@ -4,9 +4,18 @@ This file is the standing brief for every Claude Code session in this repository
 
 ## Status
 
-- Phase: planning. The proposal is in `docs/PLAN.md`.
-- **Do not write application code until the owner approves the plan.**
-- Today's reference date when this file was saved: 7 December 2026. Live deadline: 14 December 2026.
+- Phase: **build**. The plan in `docs/PLAN.md` was approved on 7 December 2026.
+- Live deadline: 14 December 2026. Build in small steps; after each completed step, commit with a clear message and push directly to `main`.
+- Show the owner the UI (screenshots) at each gate in `docs/PLAN.md` section 5.
+
+## Owner decisions (7 December 2026)
+
+- D1 to D6 approved as written in `docs/PLAN.md`. D5: the owner will ask EOG in writing about publishing derived data.
+- D7 changed: use the Supabase **free tier** with a scheduled daily keep-alive (GitHub Actions). Upgrade only if needed later.
+- Witness locations are never stored finer than site level. Site centroids snap to 0.01°.
+- Satellite flag is the main map signal. "No operator figure published" is a neutral class. Never invent or estimate operator figures. The owner will send official sources.
+- The privacy notice is labelled a **draft for legal review**. The site never claims NDPA compliance.
+- Supabase and Vercel projects: free tiers only.
 
 ## Amendment 1 (7 December 2026): data sources
 

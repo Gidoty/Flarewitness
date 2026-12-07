@@ -1,0 +1,92 @@
+# FlareWitness: Project Brief for Claude Code
+
+This file is the standing brief for every Claude Code session in this repository. Read all of it before doing anything.
+
+## Status
+
+- Phase: planning. The proposal is in `docs/PROPOSAL.md`.
+- **Do not write application code until the owner approves the plan.**
+- Today's reference date when this file was saved: 7 December 2026. Live deadline: 14 December 2026.
+
+## Amendment 1 (7 December 2026): data sources
+
+These points override the brief below wherever they conflict.
+
+1. **Primary satellite source: VIIRS Nightfire** from the Earth Observation Group (EOG), Payne Institute, Colorado School of Mines. Access is applied for. Until full access is approved, only the **ezCSV** files can be downloaded, so the data pipeline is designed for the ezCSV format first.
+2. **Backup source: NASA VIIRS near-real-time active fire data** (free Earthdata Login). It is built to detect wildfires. It shows where and when a flare is burning, but it does not give flare temperature or gas volume. Use it only as a fallback, and label it clearly in the app as a **lower-detail source**.
+3. **Publication limit.** Until EOG confirms that we may publish derived data, the app publishes **only our own derived scores and flags, never the raw Nightfire records**.
+
+## The original brief (text unchanged)
+
+### What we are building
+
+FlareWitness is open-source public-interest software that lets people living beside oil-field gas flares in the Niger Delta check, site by site, what operators report about flaring and methane. It combines three sources of evidence:
+
+1. Operator or regulator figures, where they are public.
+2. Satellite heat detections from VIIRS Nightfire.
+3. Reports from trained community witnesses, collected on low-cost phones.
+
+The key new idea: a flare that goes out and vents raw methane gives off no heat, so satellites record it as an improvement. Residents see, smell and hear it. FlareWitness captures that and flags it.
+
+This prototype supports an application to the Mozilla Foundation Fellowship 2027–2028 (Independent track, Hard infrastructure). Reviewers will open the live link. It must look and work like a finished public product.
+
+### Who it is for
+
+- Primary users: residents of host communities in Rivers and Bayelsa States, many on low-end Android phones, slow or no data, some who prefer voice to typing.
+- Secondary users: journalists, civil society groups, lawyers, regulators (NUPRC, NOSDRA), researchers.
+
+### Prototype scope (live by 14 December 2026)
+
+1. **Community map (home).** Flare sites in Rivers and Bayelsa from VIIRS Nightfire data, coloured by discrepancy level. Filter for "possible unlit flare / venting". Clear "estimate, not verified" labelling.
+2. **Site report card.** Monthly satellite estimate with a confidence band, operator-reported figure where public, witness reports, discrepancy score, and a download button for the evidence packet.
+3. **Witness report (mobile).** Offline-first. English and Nigerian Pidgin. Fields: flare lit or unlit, smoke colour, smell, noise, time, optional photo, optional voice note. Anonymous by default. Queued offline and synced later.
+4. **Evidence packet.** One-page PDF plus a zip with the data, model version, parameters and a re-run command.
+5. **Verify page.** Anyone uploads a packet; the browser computes its SHA-256 hash and checks it against the public append-only log.
+6. **About / Method page.** Plain-language method, every assumption listed, data sources credited, limits stated honestly.
+
+### Suggested stack (propose changes if you see better options)
+
+- Frontend: Next.js (App Router), TypeScript, Tailwind CSS, shadcn/ui, MapLibre GL (open source maps, no Google Maps).
+- Engine: Python package (`engine/`) that ingests data, runs the reconciliation, and writes versioned JSON outputs the frontend reads.
+- Storage: Supabase (Postgres) for witness reports and the hash log.
+- Offline: service worker with a local submission queue.
+- Hosting: Vercel. Repository on GitHub with CI (lint, type-check, tests).
+- Licences: MIT for code; CC BY 4.0 for data we create, subject to source-data licences.
+
+### Non-negotiable standards
+
+**Quality.** Global standard in every detail. Nothing may look unfinished, careless or templated. Use a consistent design system: type scale, spacing scale, colour tokens, one icon set. Use real empty, loading and error states. No placeholder lorem ipsum anywhere.
+
+**Design direction.** Calm, credible and journalistic, at the level of Global Forest Watch or Our World in Data. Use a colour-blind-safe discrepancy scale, and keep red sparing. Mobile-first. Must work on a low-end Android phone over a slow connection: small bundles, lazy-loaded map, images compressed.
+
+**Accessibility.** WCAG 2.2 AA. Keyboard navigable. Screen-reader labels. Minimum 44px touch targets.
+
+**Data honesty.**
+
+- Never invent data.
+- Demo or test witness reports must be visibly labelled "Test data".
+- Every estimate shows its uncertainty.
+- Every number links to its source.
+
+**Legal and safety.**
+
+- Discrepancies are estimates, never accusations; no language implying wrongdoing by a named company.
+- Operator names appear only as they appear in official public data.
+- Witness identities are never published.
+- Displayed locations are coarsened to roughly 1 km.
+- Show a consent screen and a privacy notice compliant with the Nigeria Data Protection Act 2023.
+
+**Engineering.** Typed code, tests for the engine, clear README, reproducible pipeline (`make data`, `make test`), no secrets in the repo, environment variables documented.
+
+### Out of scope
+
+- No blockchain, tokens or cryptocurrency. The public log is a simple append-only table of SHA-256 hashes.
+- Do not import code or text from any other project of mine. FlareWitness is a new, standalone codebase.
+- No user accounts for witnesses.
+
+### How to start
+
+1. Read this brief.
+2. Propose the repository structure, data model, page map and a day-by-day build plan to 14 December.
+3. Wait for my approval before writing code.
+4. Then build in small, reviewed steps, and show me the UI at each stage.

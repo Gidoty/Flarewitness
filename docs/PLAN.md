@@ -72,7 +72,7 @@ flarewitness/
 
 Choices that differ from the brief's suggestion are explained in section 6.
 
-**Toolchain:** pnpm for web, uv for engine. Types for the frontend are generated from `engine/schemas/*.json`, and the engine validates every output against the same schemas, so the two halves cannot drift apart without CI failing.
+**Toolchain:** pnpm for web, uv for engine. The contract is defined once as pydantic models in `engine/src/flarewitness/contract.py`, exported to `engine/schemas/*.json`, and the frontend types are generated from those schemas (`make schema`). The engine validates every output against the same models, so the two halves cannot drift apart without CI failing.
 
 **Raw-data guard:** `scripts/check-no-raw-data.sh` runs in CI and as a pre-commit hook. It fails the build if anything under `data/raw/` is tracked, or if any committed CSV or JSON contains Nightfire column names. Nothing raw can reach the repo or the site by accident.
 
@@ -242,11 +242,11 @@ I would keep Next.js, Tailwind, shadcn/ui, MapLibre, Supabase and Vercel as sugg
 
 Proposed numbers, open to change:
 
-- First-load JavaScript on non-map routes: 120 kB gzipped or less.
+- First-load JavaScript on non-map routes: 180 kB gzipped or less. Revised from 120 kB on 7 December: React 19 and the Next.js 16 client runtime alone measure about 120 kB, and the site's own code adds about 45 kB.
 - Map chunk loads only when the map is opened, 300 kB gzipped or less.
-- Home page transfer before the map loads: 500 kB or less. Published map data: 150 kB gzipped or less.
+- Home page total transfer before the map loads: 300 kB or less (measured 250 kB on 7 December). Published map data: 150 kB gzipped or less.
 - Largest Contentful Paint at or under 2.5 s on Lighthouse "slow 4G, 4x CPU slowdown".
-- Fonts: two self-hosted open-licence families, subset, 60 kB or less in total.
+- Fonts: two self-hosted open-licence families, latin subset, static weights, 75 kB or less in total (measured 70 kB).
 - Zero axe violations on every route, plus a manual keyboard and screen-reader pass.
 - All interactive targets at least 44 by 44 px. Colour is never the only carrier of meaning (every map class also has a label and pattern). Respect `prefers-reduced-motion`.
 

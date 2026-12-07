@@ -1,0 +1,79 @@
+{
+  "meta": {
+    "siteName": "FlareWitness",
+    "tagline": "Gas flare for Niger Delta, check am from space and from ground",
+    "description": "FlareWitness dey put satellite heat, wetin oil company report and wetin community witness see together for gas flare sites for Rivers and Bayelsa. Na estimate all of am be, we neva verify am."
+  },
+  "nav": {
+    "skip": "Go straight to di main content",
+    "main": "Main menu",
+    "map": "Map",
+    "report": "Report flare",
+    "verify": "Check packet",
+    "about": "How e dey work",
+    "menu": "Menu",
+    "close": "Close menu",
+    "language": "Language"
+  },
+  "estimate": {
+    "label": "Na estimate, we neva verify am",
+    "body": "Di satellite numbers wey dey here na estimate. We neva verify dem, and dem no mean say anybody break law.",
+    "link": "How we take make dem"
+  },
+  "home": {
+    "title": "Gas flare for Rivers and Bayelsa: check am from space and from ground",
+    "lede": "FlareWitness dey put satellite heat, wetin oil company report and wetin trained community witness see together, one site by one site.",
+    "ctaReport": "Report wetin you see",
+    "ctaMethod": "How we take make di estimate",
+    "legendTitle": "How to read di map",
+    "legendLede": "Every flare site get satellite status. If heat no show, e fit mean plenty thing, so we no dey read am alone.",
+    "sitesTitle": "Flare sites",
+    "emptyTitle": "We neva publish site results",
+    "emptyBody": "Di first satellite results go show here after di first data run. You fit send witness report now.",
+    "loading": "Flare sites dey load"
+  },
+  "status": {
+    "normal": {
+      "label": "E dey burn as e dey burn before",
+      "description": "Di heat wey satellite see match how dis site don dey burn for recent time."
+    },
+    "drop": {
+      "label": "Satellite see less heat pass before",
+      "description": "Satellite see less heat pass how dis site don dey burn for recent time. E fit be cloud, shut-in, less flaring, or flare don go off. We need witness."
+    },
+    "corroborated": {
+      "label": "Flare fit don go off or gas dey vent",
+      "description": "Satellite see less heat pass before, and at least two witness report say flare don go off or gas dey vent."
+    },
+    "none": {
+      "label": "Data no reach",
+      "description": "Clear nights no reach dis month to compare with how di site don dey burn."
+    }
+  },
+  "discrepancy": {
+    "title": "Satellite estimate and di figure wey operator report",
+    "below": "Estimate dey under di reported figure",
+    "consistent": "Estimate match di reported figure",
+    "above1": "Estimate dey small above di reported figure",
+    "above2": "Estimate dey above di reported figure",
+    "above3": "Estimate dey far above di reported figure",
+    "noOperator": "Operator no publish figure",
+    "insufficient": "Data no reach to compare"
+  },
+  "footer": {
+    "about": "FlareWitness na open-source software for public good. Code dey under MIT licence. Data wey we make dey under CC BY 4.0, and e depend on di licence of where e come from.",
+    "sources": "Where di data come from",
+    "privacy": "Privacy notice (draft, lawyer never check am)",
+    "accessibility": "Accessibility",
+    "code": "Source code",
+    "satellite": "Satellite data: VIIRS Nightfire, Earth Observation Group, Payne Institute, Colorado School of Mines. We no dey publish di raw records."
+  },
+  "errors": {
+    "title": "Something no work",
+    "body": "Dis page no load. Check your network and try again.",
+    "retry": "Try again",
+    "notFoundTitle": "We no see dis page",
+    "notFoundBody": "Dis address no dey. Go back to di map to find flare site.",
+    "home": "Go back to di map"
+  }
+}

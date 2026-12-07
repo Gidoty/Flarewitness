@@ -1,0 +1,79 @@
+{
+  "meta": {
+    "siteName": "FlareWitness",
+    "tagline": "Gas flares in the Niger Delta, checked from space and from the ground",
+    "description": "FlareWitness puts satellite heat detections, operator figures and community witness reports side by side for gas flare sites in Rivers and Bayelsa States. Every figure is an estimate, not verified."
+  },
+  "nav": {
+    "skip": "Skip to main content",
+    "main": "Main navigation",
+    "map": "Map",
+    "report": "Report a flare",
+    "verify": "Verify a packet",
+    "about": "How it works",
+    "menu": "Menu",
+    "close": "Close menu",
+    "language": "Language"
+  },
+  "estimate": {
+    "label": "Estimates, not verified",
+    "body": "Satellite figures here are estimates. They are not verified, and they do not show that anyone broke a rule.",
+    "link": "How we make them"
+  },
+  "home": {
+    "title": "Gas flares in Rivers and Bayelsa, checked from space and from the ground",
+    "lede": "FlareWitness puts satellite heat detections, operator figures and reports from trained community witnesses side by side, one site at a time.",
+    "ctaReport": "Report what you see",
+    "ctaMethod": "How the estimates are made",
+    "legendTitle": "How to read the map",
+    "legendLede": "Each flare site shows its satellite status. A missing heat signal can mean many things, so we never read it alone.",
+    "sitesTitle": "Flare sites",
+    "emptyTitle": "Site results are not published yet",
+    "emptyBody": "The first satellite results appear here after the first data run. You can already send a witness report.",
+    "loading": "Loading flare sites"
+  },
+  "status": {
+    "normal": {
+      "label": "Burning as usual",
+      "description": "Heat detections match this site's own recent pattern."
+    },
+    "drop": {
+      "label": "Unusual drop in detections",
+      "description": "Fewer heat detections than this site's own recent pattern. Causes include cloud, a shut-in, less flaring, or an unlit flare. Witnesses are needed."
+    },
+    "corroborated": {
+      "label": "Possible unlit flare or venting",
+      "description": "Fewer detections than usual, and at least two witness reports describe an unlit flare or signs of venting."
+    },
+    "none": {
+      "label": "Not enough data",
+      "description": "Too few clear nights this month to compare with the site's recent pattern."
+    }
+  },
+  "discrepancy": {
+    "title": "Satellite estimate compared with the operator's reported figure",
+    "below": "Estimate is below the reported figure",
+    "consistent": "Estimate is consistent with the reported figure",
+    "above1": "Estimate is slightly above the reported figure",
+    "above2": "Estimate is moderately above the reported figure",
+    "above3": "Estimate is well above the reported figure",
+    "noOperator": "No operator figure published",
+    "insufficient": "Not enough data to compare"
+  },
+  "footer": {
+    "about": "FlareWitness is open-source public-interest software. Code is MIT licensed. Data we create is CC BY 4.0, subject to the licences of its sources.",
+    "sources": "Data sources",
+    "privacy": "Privacy notice (draft for legal review)",
+    "accessibility": "Accessibility",
+    "code": "Source code",
+    "satellite": "Satellite data: VIIRS Nightfire, Earth Observation Group, Payne Institute, Colorado School of Mines. Raw records are never published."
+  },
+  "errors": {
+    "title": "Something went wrong",
+    "body": "This page did not load. Check your connection and try again.",
+    "retry": "Try again",
+    "notFoundTitle": "Page not found",
+    "notFoundBody": "That address does not exist. Go back to the map to find a flare site.",
+    "home": "Back to the map"
+  }
+}

@@ -4,7 +4,7 @@ This file is the standing brief for every Claude Code session in this repository
 
 ## Status
 
-- Phase: planning. The proposal is in `docs/PROPOSAL.md`.
+- Phase: planning. The proposal is in `docs/PLAN.md`.
 - **Do not write application code until the owner approves the plan.**
 - Today's reference date when this file was saved: 7 December 2026. Live deadline: 14 December 2026.
 

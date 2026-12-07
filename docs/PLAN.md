@@ -34,7 +34,7 @@ flarewitness/
 │  ├─ ci.yml                     lint, type-check, tests, axe, Lighthouse budgets, secret scan, raw-data guard
 │  └─ publish-data.yml           manual: runs engine, commits derived output, appends hash log
 ├─ docs/
-│  ├─ PROPOSAL.md                this file
+│  ├─ PLAN.md                    this file
 │  ├─ METHOD.md                  source of truth for the About/Method page
 │  ├─ DATA_SOURCES.md            each source, licence, what we publish from it
 │  ├─ PRIVACY.md                 NDPA 2023 notice and data-flow table (drafted for lawyer review)

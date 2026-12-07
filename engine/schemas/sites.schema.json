@@ -1,0 +1,156 @@
+{
+  "$defs": {
+    "Site": {
+      "additionalProperties": false,
+      "properties": {
+        "facility_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Facility Name"
+        },
+        "first_detected_month": {
+          "title": "First Detected Month",
+          "type": "string"
+        },
+        "last_detected_month": {
+          "title": "Last Detected Month",
+          "type": "string"
+        },
+        "lat": {
+          "title": "Lat",
+          "type": "number"
+        },
+        "lon": {
+          "title": "Lon",
+          "type": "number"
+        },
+        "nearest_place": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Nearest Place"
+        },
+        "nearest_place_source_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Nearest Place Source Id"
+        },
+        "official_source_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Official Source Id"
+        },
+        "operator_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Only where an official public dataset names this exact site.",
+          "title": "Operator Name"
+        },
+        "primary_source_id": {
+          "title": "Primary Source Id",
+          "type": "string"
+        },
+        "site_id": {
+          "title": "Site Id",
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "Rivers",
+            "Bayelsa"
+          ],
+          "title": "State",
+          "type": "string"
+        }
+      },
+      "required": [
+        "site_id",
+        "lat",
+        "lon",
+        "state",
+        "nearest_place",
+        "nearest_place_source_id",
+        "operator_name",
+        "facility_name",
+        "official_source_id",
+        "first_detected_month",
+        "last_detected_month",
+        "primary_source_id"
+      ],
+      "title": "Site",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "as_of_month": {
+      "pattern": "^\\d{4}-\\d{2}$",
+      "title": "As Of Month",
+      "type": "string"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "title": "Generated At",
+      "type": "string"
+    },
+    "is_test_data": {
+      "description": "True for any output built from synthetic input.",
+      "title": "Is Test Data",
+      "type": "boolean"
+    },
+    "model_version": {
+      "title": "Model Version",
+      "type": "string"
+    },
+    "schema_version": {
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "sites": {
+      "items": {
+        "$ref": "#/$defs/Site"
+      },
+      "title": "Sites",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "model_version",
+    "generated_at",
+    "as_of_month",
+    "is_test_data",
+    "sites"
+  ],
+  "title": "SitesFile",
+  "type": "object"
+}

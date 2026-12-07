@@ -1,0 +1,89 @@
+{
+  "$defs": {
+    "InputFile": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "sha256"
+      ],
+      "title": "InputFile",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "as_of_month": {
+      "pattern": "^\\d{4}-\\d{2}$",
+      "title": "As Of Month",
+      "type": "string"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "title": "Generated At",
+      "type": "string"
+    },
+    "git_sha": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Git Sha"
+    },
+    "input_files": {
+      "items": {
+        "$ref": "#/$defs/InputFile"
+      },
+      "title": "Input Files",
+      "type": "array"
+    },
+    "is_test_data": {
+      "description": "True for any output built from synthetic input.",
+      "title": "Is Test Data",
+      "type": "boolean"
+    },
+    "model_version": {
+      "title": "Model Version",
+      "type": "string"
+    },
+    "parameters_sha256": {
+      "title": "Parameters Sha256",
+      "type": "string"
+    },
+    "rerun_command": {
+      "title": "Rerun Command",
+      "type": "string"
+    },
+    "schema_version": {
+      "title": "Schema Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "model_version",
+    "generated_at",
+    "as_of_month",
+    "is_test_data",
+    "git_sha",
+    "parameters_sha256",
+    "input_files",
+    "rerun_command"
+  ],
+  "title": "Manifest",
+  "type": "object"
+}

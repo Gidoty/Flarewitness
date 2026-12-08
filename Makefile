@@ -48,3 +48,11 @@ data:
 
 data-demo:
 	cd engine && uv run flarewitness demo-run
+
+# Copy a published data folder into the web app. Default is the synthetic demo run (Test data).
+# After a real run, use: make web-data DATA_DIR=data/published
+DATA_DIR ?= data/demo/published
+web-data:
+	rm -rf web/public/data && mkdir -p web/public/data
+	cp -r $(DATA_DIR)/. web/public/data/
+	cp data/reference/boundaries/rivers_bayelsa.geojson web/public/data/boundaries.json

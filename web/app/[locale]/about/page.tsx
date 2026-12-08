@@ -199,9 +199,10 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
         <section aria-labelledby="references" className="space-y-3">
           <h2 id="references" className="text-2xl">References</h2>
           <ul className="space-y-3 text-ink-2">
-            <li>Elvidge, C.D., et al. (2013). VIIRS Nightfire: Satellite pyrometry at night. <i>Remote Sensing</i>, 5(9), 4423&ndash;4449.</li>
-            <li>Elvidge, C.D., et al. (2016). Methods for global survey of natural gas flaring from Visible Infrared Imaging Radiometer Suite data. <i>Energies</i>, 9(1), 14.</li>
+            <li>Elvidge, C.D., et al. (2013). VIIRS Nightfire: Satellite pyrometry at night. <i>Remote Sensing</i>, 5(9), 4423&ndash;4449.{" "}<a className="text-action underline underline-offset-2" href="https://doi.org/10.3390/rs5094423">https://doi.org/10.3390/rs5094423</a></li>
+            <li>Elvidge, C.D., et al. (2016). Methods for global survey of natural gas flaring from Visible Infrared Imaging Radiometer Suite data. <i>Energies</i>, 9(1), 14.{" "}<a className="text-action underline underline-offset-2" href="https://doi.org/10.3390/en9010014">https://doi.org/10.3390/en9010014</a></li>
           </ul>
+          <p className="text-sm text-ink-3">The citations and DOIs are as given in the VIIRS Nightfire Academic Licence.</p>
         </section>
       </div>
     </article>

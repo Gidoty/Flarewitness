@@ -26,5 +26,5 @@ Discrepancy is an estimate and never an accusation.
 
 ## Citations
 
-- Elvidge, C.D., et al. (2013). VIIRS Nightfire: Satellite pyrometry at night. Remote Sensing, 5(9), 4423-4449. Title and lead author checked in Consensus on 8 Dec 2026; DOI not checked.
-- Elvidge, C.D., et al. (2016). Methods for global survey of natural gas flaring from Visible Infrared Imaging Radiometer Suite data. Energies, 9(1), 14. Title and lead author checked in Consensus on 8 Dec 2026. Consensus lists the year as 2015 (online ahead of the January 2016 issue); we follow the licence text, which says 2016.
+- Elvidge, C.D., et al. (2013). VIIRS Nightfire: Satellite pyrometry at night. Remote Sensing, 5(9), 4423-4449. https://doi.org/10.3390/rs5094423 (DOI as given in the VNF Academic Licence, supplied by the owner; title and lead author also found in Consensus on 8 Dec 2026).
+- Elvidge, C.D., et al. (2016). Methods for global survey of natural gas flaring from Visible Infrared Imaging Radiometer Suite data. Energies, 9(1), 14. https://doi.org/10.3390/en9010014 (DOI as given in the VNF Academic Licence, supplied by the owner; title and lead author also found in Consensus on 8 Dec 2026). Consensus lists the year as 2015 (online ahead of the January 2016 issue); we follow the licence text, which says 2016.

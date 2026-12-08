@@ -2,11 +2,17 @@ import { MapPin, ScrollText } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { OutlineMap } from "@/components/ui/outline-map";
 import { Notice } from "@/components/ui/notice";
 import { StatusLegend } from "@/components/ui/status-legend";
-import { Link } from "@/i18n/navigation";
+import Link from "next/link";
+import { localePath } from "@/lib/locale-path";
 
-export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
+export default async function HomePage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("home");
@@ -15,22 +21,27 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   return (
     <>
       <section className="border-b border-line bg-surface">
-        <div className="mx-auto max-w-page px-4 py-10 sm:px-6 sm:py-16">
-          <h1 className="max-w-3xl text-2xl sm:text-4xl">{t("title")}</h1>
-          <p className="mt-4 max-w-2xl text-lg text-ink-2">{t("lede")}</p>
-          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-            <Button asChild size="lg">
-              <Link href="/witness">
-                <MapPin aria-hidden />
-                {t("ctaReport")}
-              </Link>
-            </Button>
-            <Button asChild size="lg" variant="secondary">
-              <Link href="/about">
-                <ScrollText aria-hidden />
-                {t("ctaMethod")}
-              </Link>
-            </Button>
+        <div className="mx-auto grid max-w-page items-center gap-10 px-4 py-10 sm:px-6 sm:py-16 md:grid-cols-[1.35fr_1fr]">
+          <div>
+            <h1 className="max-w-3xl text-2xl sm:text-4xl">{t("title")}</h1>
+            <p className="mt-4 max-w-2xl text-lg text-ink-2">{t("lede")}</p>
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+              <Button asChild size="lg">
+                <Link href={localePath(locale, "/witness")}>
+                  <MapPin aria-hidden />
+                  {t("ctaReport")}
+                </Link>
+              </Button>
+              <Button asChild size="lg" variant="secondary">
+                <Link href={localePath(locale, "/about")}>
+                  <ScrollText aria-hidden />
+                  {t("ctaMethod")}
+                </Link>
+              </Button>
+            </div>
+          </div>
+          <div className="hidden md:block">
+            <OutlineMap />
           </div>
         </div>
       </section>
@@ -38,7 +49,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <div className="mx-auto max-w-page space-y-12 px-4 py-8 sm:px-6">
         <Notice variant="estimate" title={e("label")}>
           <p>{e("body")}</p>
-          <Link href="/about" className="inline-flex min-h-11 items-center font-semibold">
+          <Link
+            href={localePath(locale, "/about")}
+            className="inline-flex min-h-11 items-center font-semibold"
+          >
             {e("link")}
           </Link>
         </Notice>

@@ -5,10 +5,18 @@ description = "FlareWitness engine: ingests satellite detections, runs the recon
 readme = "README.md"
 requires-python = ">=3.12"
 license = { text = "MIT" }
-dependencies = ["pydantic>=2.7"]
+dependencies = [
+    "pydantic>=2.7",
+    "shapely>=2.2.0",
+]
 
 [dependency-groups]
-dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11"]
+dev = [
+    "pytest>=8",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "types-shapely>=2.2.0.20261204",
+]
 
 [project.scripts]
 flarewitness = "flarewitness.cli:main"

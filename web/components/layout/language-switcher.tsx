@@ -1,32 +1,34 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
-import { Link, usePathname } from "@/i18n/navigation";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { localePath, stripLocale } from "@/lib/locale-path";
 
-const LABELS = { en: { name: "English", lang: "en" }, pcm: { name: "Pidgin", lang: "pcm" } } as const;
+const LANGUAGES = [
+  { code: "en", name: "English" },
+  { code: "pcm", name: "Pidgin" },
+] as const;
 
-export function LanguageSwitcher() {
-  const pathname = usePathname();
-  const locale = useLocale();
-  const t = useTranslations("nav");
+/** Client component: it needs the current path. Labels come from the server, so no i18n runtime ships to the browser. */
+export function LanguageSwitcher({ current, label }: { current: string; label: string }) {
+  const base = stripLocale(usePathname());
   return (
-    <nav aria-label={t("language")} className="inline-flex items-center rounded-md border border-line-strong bg-surface p-0.5">
-      {(Object.keys(LABELS) as (keyof typeof LABELS)[]).map((code) => {
-        const active = code === locale;
+    <nav aria-label={label} className="inline-flex items-center rounded-md border border-line-strong bg-surface p-0.5">
+      {LANGUAGES.map(({ code, name }) => {
+        const active = code === current;
         return (
           <Link
             key={code}
-            href={pathname}
-            locale={code}
-            lang={LABELS[code].lang}
-            hrefLang={LABELS[code].lang}
+            href={localePath(code, base)}
+            lang={code}
+            hrefLang={code}
             aria-current={active ? "true" : undefined}
             className={
               "flex min-h-11 min-w-11 items-center justify-center rounded px-3 text-sm font-semibold no-underline " +
               (active ? "bg-ink text-surface hover:text-surface" : "text-ink-2 hover:bg-sunken hover:text-ink")
             }
           >
-            {LABELS[code].name}
+            {name}
           </Link>
         );
       })}

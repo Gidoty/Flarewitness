@@ -76,5 +76,10 @@
     "notFoundTitle": "Page not found",
     "notFoundBody": "That address does not exist. Go back to the map to find a flare site.",
     "home": "Back to the map"
+  },
+  "outline": {
+    "title": "Outline of Rivers and Bayelsa States",
+    "description": "Simple outline of Rivers State and Bayelsa State in the Niger Delta, Nigeria. No flare sites are drawn yet.",
+    "caption": "Flare sites are drawn here once results are published. Outline: Natural Earth, public domain, simplified."
   }
 }

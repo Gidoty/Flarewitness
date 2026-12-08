@@ -76,5 +76,10 @@
     "notFoundTitle": "We no see dis page",
     "notFoundBody": "Dis address no dey. Go back to di map to find flare site.",
     "home": "Go back to di map"
+  },
+  "outline": {
+    "title": "Outline of Rivers and Bayelsa States",
+    "description": "Simple outline of Rivers State and Bayelsa State for Niger Delta, Nigeria. We neva draw any flare site.",
+    "caption": "Flare sites go show for here when we publish di results. Outline: Natural Earth, public domain, we simplify am."
   }
 }

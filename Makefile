@@ -27,7 +27,7 @@ test: lint
 	cd web && pnpm test
 
 schema:
-	cd engine && uv run flarewitness schema
+	cd engine && uv run flarewitness schema && uv run flarewitness outline
 	cd web && pnpm gen:types
 
 inspect-raw:

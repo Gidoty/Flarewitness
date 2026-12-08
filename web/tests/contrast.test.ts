@@ -19,6 +19,17 @@ function ratio(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
+describe("status and discrepancy scales", () => {
+  it("never reuse a colour across the two scales or within one", () => {
+    const names = [
+      "status-normal", "status-drop", "status-corroborated",
+      "disc-below", "disc-consistent", "disc-above-1", "disc-above-2", "disc-above-3",
+    ];
+    const hexes = names.map((n) => token(n).toLowerCase());
+    expect(new Set(hexes).size).toBe(names.length);
+  });
+});
+
 describe("WCAG 2.2 AA contrast of design tokens", () => {
   const textPairs: [string, string][] = [
     ["ink", "paper"], ["ink", "surface"], ["ink", "sunken"],

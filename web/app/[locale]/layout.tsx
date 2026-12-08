@@ -1,17 +1,28 @@
-import "@fontsource/inter/latin-400.css";
-import "@fontsource/inter/latin-600.css";
-import "@fontsource/source-serif-4/latin-600.css";
 import "../globals.css";
 
 import type { Metadata, Viewport } from "next";
-import { hasLocale, NextIntlClientProvider } from "next-intl";
-import { getMessages } from "next-intl/server";
+import { hasLocale } from "next-intl";
+import localFont from "next/font/local";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { routing } from "@/i18n/routing";
+
+const inter = localFont({
+  src: [
+    { path: "../fonts/inter-400.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/inter-600.woff2", weight: "600", style: "normal" },
+  ],
+  variable: "--font-inter",
+  display: "swap",
+});
+const serif = localFont({
+  src: [{ path: "../fonts/source-serif-4-600.woff2", weight: "600", style: "normal" }],
+  variable: "--font-serif-4",
+  display: "swap",
+});
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -40,13 +51,10 @@ export default async function LocaleLayout({
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "nav" });
-  // Only the strings that client components need are sent to the browser.
-  const { nav } = await getMessages();
 
   return (
-    <html lang={locale}>
+    <html lang={locale} className={`${inter.variable} ${serif.variable}`}>
       <body className="flex min-h-dvh flex-col">
-        <NextIntlClientProvider messages={{ nav }}>
           <a
             href="#main"
             className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-ink focus:px-4 focus:py-3 focus:text-surface"
@@ -58,7 +66,6 @@ export default async function LocaleLayout({
             {children}
           </main>
           <SiteFooter />
-        </NextIntlClientProvider>
       </body>
     </html>
   );

@@ -251,11 +251,11 @@ I would keep Next.js, Tailwind, shadcn/ui, MapLibre, Supabase and Vercel as sugg
 
 Proposed numbers, open to change:
 
-- First-load JavaScript on non-map routes: 180 kB gzipped or less. Revised from 120 kB on 7 December: React 19 and the Next.js 16 client runtime alone measure about 120 kB, and the site's own code adds about 45 kB.
+- First-load JavaScript on non-map routes: 160 kB gzipped or less. A blank Next.js 16 page measures 137 kB on its own (measured 8 December), so the site's own code gets about 23 kB. Measured now: 156 kB.
 - Map chunk loads only when the map is opened, 300 kB gzipped or less.
-- Home page total transfer before the map loads: 300 kB or less (measured 250 kB on 7 December). Published map data: 150 kB gzipped or less.
+- Home page total transfer before the map loads: 300 kB or less (measured 222 kB on 8 December). Published map data: 150 kB gzipped or less.
 - Largest Contentful Paint at or under 2.5 s on Lighthouse "slow 4G, 4x CPU slowdown".
-- Fonts: two self-hosted open-licence families, latin subset, static weights, 75 kB or less in total (measured 70 kB).
+- Fonts: two self-hosted open-licence families, latin subset, static weights, 60 kB or less in total (measured 50 kB, three subset files).
 - Zero axe violations on every route, plus a manual keyboard and screen-reader pass.
 - All interactive targets at least 44 by 44 px. Colour is never the only carrier of meaning (every map class also has a label and pattern). Respect `prefers-reduced-motion`.
 

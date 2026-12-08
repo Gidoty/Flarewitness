@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Design reference", robots: { index: 
 const SWATCHES: [string, string][] = [
   ["paper", "#fbfaf7"], ["surface", "#ffffff"], ["sunken", "#f2f0ea"], ["ink", "#1c2430"], ["ink-2", "#444f5e"],
   ["ink-3", "#5d6877"], ["line", "#e3e0d8"], ["line-strong", "#857f70"], ["rule", "#cdc8bb"], ["action", "#0b5b73"], ["action-hover", "#084657"],
-  ["status-normal", "#2f6fa3"], ["status-drop", "#e8a838"], ["status-corroborated", "#8a3a10"],
+  ["status-normal", "#2f6fa3"], ["status-drop", "#e8a838"], ["status-corroborated", "#5e2a8c"],
   ["disc-below", "#7fb0d6"], ["disc-consistent", "#9aa1ab"], ["disc-above-1", "#f0c35a"], ["disc-above-2", "#d9822b"], ["disc-above-3", "#8a3a10"],
 ];
 const TYPE: [string, string, string][] = [
@@ -82,7 +82,7 @@ export default async function DesignPage({ params }: { params: Promise<{ locale:
       <section aria-labelledby="status">
         <h2 id="status" className="text-xl">Satellite status scale</h2>
         <p className="mt-2 max-w-2xl text-sm text-ink-2">
-          Ordered blue, amber, rust. Every class has its own shape and a text label, so colour is never the only signal.
+          Ordered blue, amber, purple. Every class has its own shape and a text label, so colour is never the only signal.
         </p>
         <div className="mt-4"><StatusLegend /></div>
       </section>

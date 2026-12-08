@@ -1,8 +1,11 @@
-import { Link } from "@/i18n/navigation";
+import Link from "next/link";
+import { useLocale } from "next-intl";
+import { localePath } from "@/lib/locale-path";
 
 export function Logo() {
+  const locale = useLocale();
   return (
-    <Link href="/" className="flex min-h-11 items-center gap-2.5 text-ink no-underline hover:text-ink">
+    <Link href={localePath(locale, "/")} className="flex min-h-11 items-center gap-2.5 text-ink no-underline hover:text-ink">
       <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden focusable="false">
         <rect width="28" height="28" rx="7" fill="var(--color-ink)" />
         <path

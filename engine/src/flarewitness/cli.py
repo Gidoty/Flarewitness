@@ -8,6 +8,7 @@ from pathlib import Path
 
 from flarewitness.contract import SCHEMA_MODELS
 from flarewitness.ingest.ezcsv import EzCsvFormatError, iter_ezcsv_dir
+from flarewitness.outline import write_outline_ts
 from flarewitness.policy import LICENCE_NOTICE, LICENCE_NOTICE_SHORT
 from flarewitness.synthetic import generate_synthetic_ezcsv
 
@@ -36,6 +37,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="flarewitness")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("schema", help="Write JSON Schemas to engine/schemas/")
+    sub.add_parser("outline", help="Write the home page outline SVG data for the web app")
     demo = sub.add_parser("demo-data", help="Write SYNTHETIC ezCSV-style files (test data)")
     demo.add_argument("--out", type=Path, default=REPO_ROOT / "data" / "demo")
     inspect = sub.add_parser("inspect", help="Read ezCSV files and print a per-file report")
@@ -45,6 +47,12 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "schema":
         for path in write_schemas(REPO_ROOT / "engine" / "schemas"):
             print(f"wrote {path.relative_to(REPO_ROOT)}")
+    elif args.command == "outline":
+        write_outline_ts(
+            REPO_ROOT / "data" / "reference" / "boundaries" / "rivers_bayelsa.geojson",
+            REPO_ROOT / "web" / "lib" / "generated" / "outline.ts",
+        )
+        print("wrote web/lib/generated/outline.ts")
     elif args.command == "demo-data":
         paths = generate_synthetic_ezcsv(args.out)
         print(f"wrote {len(paths)} synthetic files to {args.out} (Test data, never published)")

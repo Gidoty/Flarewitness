@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState, SkeletonList } from "@/components/ui/empty-state";
 import { DiscrepancyMark } from "@/components/ui/marks";
 import { Notice } from "@/components/ui/notice";
+import { SourceNotice } from "@/components/ui/source-notice";
 import { StatusLegend } from "@/components/ui/status-legend";
 import { DISCREPANCY_CLASSES } from "@/lib/status";
 
@@ -100,6 +101,13 @@ export default async function DesignPage({ params }: { params: Promise<{ locale:
             </li>
           ))}
         </ul>
+      </section>
+
+      <section aria-labelledby="source" className="space-y-3">
+        <h2 id="source" className="text-xl">Source notice (licence condition)</h2>
+        <p className="max-w-2xl text-sm text-ink-2">Shown under every chart, map and packet. The short form is for tight spaces only.</p>
+        <SourceNotice />
+        <SourceNotice variant="short" />
       </section>
 
       <section aria-labelledby="notices" className="space-y-3">

@@ -33,7 +33,8 @@ make help       # all targets
 ## Data policy
 
 - Raw VIIRS Nightfire records are never committed or published. `scripts/check-no-raw-data.sh` enforces this in CI.
-- Until the Earth Observation Group confirms that derived data may be published, we publish only our own derived scores and flags.
+- We follow the VIIRS Nightfire Academic Licence: monthly aggregates only, no flared-volume or CO2 estimates for the current or previous year, and the source notice on every chart, map and packet. Rules and code enforcement: `docs/DATA_SOURCES.md`, `engine/src/flarewitness/policy.py`.
+- FlareWitness is independent. It is not endorsed by the Earth Observation Group or the Colorado School of Mines.
 - Test fixtures are synthetic and labelled `SYNTHETIC_TEST_DATA`.
 - Operator names appear only where an official public dataset names that exact site.
 

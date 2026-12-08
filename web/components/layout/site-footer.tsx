@@ -1,4 +1,5 @@
 import { useTranslations } from "next-intl";
+import { SourceNotice } from "@/components/ui/source-notice";
 import { Link } from "@/i18n/navigation";
 
 export function SiteFooter() {
@@ -10,7 +11,9 @@ export function SiteFooter() {
         <div className="space-y-3 text-sm text-ink-2">
           <p className="font-serif text-lg font-semibold text-ink">FlareWitness</p>
           <p className="max-w-prose">{t("about")}</p>
-          <p className="max-w-prose">{t("satellite")}</p>
+          <SourceNotice className="max-w-prose text-sm text-ink-2" />
+          <p className="max-w-prose">{t("monthly")}</p>
+          <p className="max-w-prose">{t("independent")}</p>
         </div>
         <ul className="text-sm font-semibold">
           <li><Link className={linkClass} href="/about/sources">{t("sources")}</Link></li>

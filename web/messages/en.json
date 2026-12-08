@@ -66,7 +66,8 @@
     "privacy": "Privacy notice (draft for legal review)",
     "accessibility": "Accessibility",
     "code": "Source code",
-    "satellite": "Satellite data: VIIRS Nightfire, Earth Observation Group, Payne Institute, Colorado School of Mines. Raw records are never published."
+    "independent": "FlareWitness is an independent project. Naming the Earth Observation Group and the Colorado School of Mines credits the data source and does not mean they endorse FlareWitness.",
+    "monthly": "Figures are monthly summaries. Raw satellite records are not published."
   },
   "errors": {
     "title": "Something went wrong",

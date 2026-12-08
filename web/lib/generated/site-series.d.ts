@@ -6,6 +6,11 @@ export type GeneratedAt = string;
  * True for any output built from synthetic input.
  */
 export type IsTestData = boolean;
+/**
+ * Exact notice required by the VNF Academic Licence on every product.
+ */
+export type LicenceNotice =
+  "This product was made utilizing VIIRS Nightfire (VNF) nightly data produced by the Earth Observation Group, Payne Institute for Public Policy, Colorado School of Mines.";
 export type ModelVersion = string;
 export type BaselineHi = number | null;
 export type BaselineLo = number | null;
@@ -48,6 +53,7 @@ export interface SiteSeriesFile {
   as_of_month: AsOfMonth;
   generated_at: GeneratedAt;
   is_test_data: IsTestData;
+  licence_notice: LicenceNotice;
   model_version: ModelVersion;
   months: Months;
   schema_version: SchemaVersion;
@@ -61,6 +67,9 @@ export interface SiteMonth {
   confidence: Confidence;
   corroborated_flag: CorroboratedFlag;
   discrepancy_level: DiscrepancyLevel;
+  /**
+   * Flared gas volume. Null unless policy.volume_publishable() allows this year.
+   */
   heat_estimate_mcm: Interval | null;
   month: Month;
   nights_detected: NightsDetected;

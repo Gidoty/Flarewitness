@@ -1,9 +1,18 @@
 # FlareWitness: build proposal
 
-Status: **awaiting owner approval. No application code has been written.**
+Status: **approved 7 December 2026, in build.** Amended 8 December 2026 for the VIIRS Nightfire Academic Licence (see the box below and `CLAUDE.md` Amendment 2).
 Date: Monday 7 December 2026. Live deadline: Monday 14 December 2026 (8 calendar days including today).
 
 This document covers the four things the brief asks for (repository structure, data model, page map, day-by-day plan) and a review of the brief itself. Section 7 lists the decisions I need from you.
+
+> **Licence amendment, 8 December 2026.** These changes to this plan follow from the VNF Academic Licence:
+> - **Volume estimates are off.** `heat_estimate_mcm` stays null for the current and previous year and public volume output is disabled by default. Section 3.3 step 5 (heat to volume) is not published.
+> - **The discrepancy score is volume-based**, so it is also not published for 2025 and 2026. The map shows the detection-based satellite status. `discrepancy_level` is `no_operator_figure` or `insufficient_data` for those years. The data contract rejects anything else.
+> - **Monthly only.** Nothing finer than a month is published, in the site or in packets. Nightly data stays inside the engine.
+> - **Notice on every product.** Charts, maps and packets carry the exact licence notice (short form where space is tight). The footer carries the full text.
+> - **Citations.** The About page cites Elvidge et al. (2013) and (2016).
+> - **Raw records** are never available in any machine-readable or bulk form. Packets hold monthly derived figures and raw-file hashes only.
+> Enforced in `engine/src/flarewitness/policy.py`. Details: `docs/DATA_SOURCES.md`.
 
 ---
 
@@ -139,7 +148,7 @@ Private storage bucket `witness-media` for photos and voice notes (no public URL
 2. **Observable nights.** The ezCSV lists detections only, so it cannot say whether a quiet night was clear or cloudy. I estimate coverage from the other catalogued sites: a night counts as observable for a site if a set share of sites within about 100 km were detected that night. The Niger Delta rainy season makes this the most important step in the model.
 3. **Rate and baseline.** Detection rate per month with a Wilson interval, compared against the site's own trailing 12 months.
 4. **Satellite flag.** `unusual_drop` when the current interval sits wholly below the baseline interval.
-5. **Heat to volume.** Only when ezCSV carries radiant heat. Uses a published calibration with its uncertainty carried into the band. I will cite the exact paper in METHOD.md after verifying it, and I will not ship a volume figure whose calibration I cannot source.
+5. **Heat to volume (internal only, not published for the current or previous year).** Only when ezCSV carries radiant heat. Uses a published calibration with its uncertainty carried into the band. I will cite the exact paper in METHOD.md after verifying it, and I will not ship a volume figure whose calibration I cannot source.
 6. **Discrepancy.** Computed only where a public operator figure exists. Otherwise `no_operator_figure`.
 7. **Corroboration.** The map filter "possible unlit flare / venting" needs a satellite `unusual_drop` plus at least 2 independent witness reports. A satellite drop alone is labelled "unusual drop in detections", and the card says which witnesses are needed.
 

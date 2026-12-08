@@ -16,6 +16,7 @@ This file is the standing brief for every Claude Code session in this repository
 - Satellite flag is the main map signal. "No operator figure published" is a neutral class. Never invent or estimate operator figures. The owner will send official sources.
 - The privacy notice is labelled a **draft for legal review**. The site never claims NDPA compliance.
 - Supabase and Vercel projects: free tiers only.
+- Open question for the owner: whether the Academic Licence allows publishing derived monthly data under CC BY 4.0 (which permits commercial reuse). Until answered, `DATA_LICENCE.md` says the licence of derived data is subject to the VNF Academic Licence.
 
 ## Amendment 1 (7 December 2026): data sources
 
@@ -24,6 +25,17 @@ These points override the brief below wherever they conflict.
 1. **Primary satellite source: VIIRS Nightfire** from the Earth Observation Group (EOG), Payne Institute, Colorado School of Mines. Access is applied for. Until full access is approved, only the **ezCSV** files can be downloaded, so the data pipeline is designed for the ezCSV format first.
 2. **Backup source: NASA VIIRS near-real-time active fire data** (free Earthdata Login). It is built to detect wildfires. It shows where and when a flare is burning, but it does not give flare temperature or gas volume. Use it only as a fallback, and label it clearly in the app as a **lower-detail source**.
 3. **Publication limit.** Until EOG confirms that we may publish derived data, the app publishes **only our own derived scores and flags, never the raw Nightfire records**.
+
+## Amendment 2 (8 December 2026): VIIRS Nightfire Academic Licence (26 January 2026)
+
+These rules are licence conditions. They override the brief and the plan wherever they conflict. Code enforces them in `engine/src/flarewitness/policy.py`; do not work around that file.
+
+1. **No volume or CO2 estimates for the current or previous year**, unless EOG has already published that year at https://eogdata.mines.edu/products/vnf/global_gas_flare.html. Public volume output is **disabled by default**. Show detection-based figures only. Because the discrepancy score compares a satellite volume estimate with an operator figure, it is volume-based and falls under this rule: it may be shown only for years that pass the same test.
+2. **Never publish temporal profiles shorter than weekly.** Public outputs, packets and charts are **monthly only**. Nightly data stays internal.
+3. **Never expose raw VNF records** in any machine-readable or bulk-downloadable form. Derived monthly aggregates are allowed.
+4. **Every chart, map and packet carries this exact notice:** "This product was made utilizing VIIRS Nightfire (VNF) nightly data produced by the Earth Observation Group, Payne Institute for Public Policy, Colorado School of Mines." Where space is tight, use: "Source: VIIRS Nightfire, Colorado School of Mines." The footer uses the full notice. The text is not translated.
+5. **Never use the names of EOG or the Colorado School of Mines in a way that implies endorsement.**
+6. **The About/Method page cites** Elvidge et al. (2013) Remote Sensing 5(9):4423-4449 and Elvidge et al. (2016) Energies 9(1):14.
 
 ## The original brief (text unchanged)
 

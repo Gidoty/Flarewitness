@@ -10,7 +10,9 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from flarewitness.policy import VOLUME_BASED_LEVELS, volume_publishable
 
 DiscrepancyLevel = Literal[
     "no_operator_figure",
@@ -37,6 +39,10 @@ class Envelope(_Model):
     generated_at: datetime
     as_of_month: str = Field(pattern=r"^\d{4}-\d{2}$")
     is_test_data: bool = Field(description="True for any output built from synthetic input.")
+    licence_notice: Literal[
+        "This product was made utilizing VIIRS Nightfire (VNF) nightly data produced by the "
+        "Earth Observation Group, Payne Institute for Public Policy, Colorado School of Mines."
+    ] = Field(description="Exact notice required by the VNF Academic Licence on every product.")
 
 
 class InputFile(_Model):
@@ -105,7 +111,9 @@ class SiteMonth(_Model):
     baseline_rate: float | None
     baseline_lo: float | None
     baseline_hi: float | None
-    heat_estimate_mcm: Interval | None
+    heat_estimate_mcm: Interval | None = Field(
+        description="Flared gas volume. Null unless policy.volume_publishable() allows this year."
+    )
     operator_reported_mcm: float | None
     operator_source_id: str | None
     ratio: Interval | None
@@ -120,6 +128,23 @@ class SiteMonth(_Model):
 class SiteSeriesFile(Envelope):
     site_id: str
     months: list[SiteMonth]
+
+    @model_validator(mode="after")
+    def _licence_rules(self) -> SiteSeriesFile:
+        """Volume-based fields may appear only for years the licence allows (rule 1)."""
+        as_of = self.generated_at.date()
+        for month in self.months:
+            volume_based = (
+                month.heat_estimate_mcm is not None
+                or month.ratio is not None
+                or month.discrepancy_level in VOLUME_BASED_LEVELS
+            )
+            if volume_based and not volume_publishable(int(month.month[:4]), as_of=as_of):
+                raise ValueError(
+                    f"{month.month}: volume-based fields are not publishable for this year "
+                    "under the VNF Academic Licence"
+                )
+        return self
 
 
 class Manifest(Envelope):

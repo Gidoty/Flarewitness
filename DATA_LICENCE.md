@@ -8,4 +8,6 @@ Until the Earth Observation Group (Payne Institute, Colorado School of Mines) co
 derived data may be published, we publish only our own derived scores and flags. We never publish raw
 VIIRS Nightfire records. NASA VIIRS active fire data is open under NASA's data policy.
 
-Source licences are listed in `docs/DATA_SOURCES.md`.
+Data derived from VIIRS Nightfire is also subject to the VNF Academic Licence (26 January 2026): monthly aggregates only, no volume estimates for the current or previous year, and the source notice must accompany every product. Whether derived data may be re-released under CC BY 4.0 is being confirmed with EOG. Until then, treat the licence of VNF-derived data as the VNF Academic Licence.
+
+Source licences and rules are listed in `docs/DATA_SOURCES.md`.

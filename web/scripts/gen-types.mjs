@@ -1,5 +1,5 @@
 // Generates TypeScript types from the engine's JSON Schemas (the data contract).
-import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { compileFromFile } from "json-schema-to-typescript";
 
@@ -12,3 +12,14 @@ for (const file of readdirSync(schemaDir).filter((f) => f.endsWith(".schema.json
   writeFileSync(path.join(outDir, `${name}.d.ts`), ts);
   console.log(`wrote lib/generated/${name}.d.ts`);
 }
+
+// The licence notice text lives in the engine (policy.py) so every product uses the exact same words.
+const notice = JSON.parse(readFileSync(path.join(schemaDir, "licence-notice.json"), "utf8"));
+writeFileSync(
+  path.join(outDir, "licence.ts"),
+  `/* Generated from engine/schemas/licence-notice.json. Do not edit. Run \`make schema\`. */
+export const LICENCE_NOTICE = ${JSON.stringify(notice.full)};
+export const LICENCE_NOTICE_SHORT = ${JSON.stringify(notice.short)};
+`,
+);
+console.log("wrote lib/generated/licence.ts");

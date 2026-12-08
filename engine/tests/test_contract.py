@@ -22,3 +22,10 @@ def test_committed_schemas_are_current(tmp_path: Path) -> None:
 def test_witness_counts_below_three_cannot_be_published() -> None:
     with pytest.raises(ValidationError):
         WitnessSummary(reports=2, unlit=1, smell=0, black_smoke=0, loud=0)
+
+
+def test_licence_notice_file_matches_policy() -> None:
+    from flarewitness.policy import LICENCE_NOTICE, LICENCE_NOTICE_SHORT
+
+    committed = json.loads((REPO_ROOT / "engine" / "schemas" / "licence-notice.json").read_text())
+    assert committed == {"full": LICENCE_NOTICE, "short": LICENCE_NOTICE_SHORT}

@@ -10,6 +10,11 @@ export type InputFiles = InputFile[];
  * True for any output built from synthetic input.
  */
 export type IsTestData = boolean;
+/**
+ * Exact notice required by the VNF Academic Licence on every product.
+ */
+export type LicenceNotice =
+  "This product was made utilizing VIIRS Nightfire (VNF) nightly data produced by the Earth Observation Group, Payne Institute for Public Policy, Colorado School of Mines.";
 export type ModelVersion = string;
 export type ParametersSha256 = string;
 export type RerunCommand = string;
@@ -21,6 +26,7 @@ export interface Manifest {
   git_sha: GitSha;
   input_files: InputFiles;
   is_test_data: IsTestData;
+  licence_notice: LicenceNotice;
   model_version: ModelVersion;
   parameters_sha256: ParametersSha256;
   rerun_command: RerunCommand;

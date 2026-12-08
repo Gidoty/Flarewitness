@@ -8,6 +8,7 @@ from pathlib import Path
 
 from flarewitness.contract import SCHEMA_MODELS
 from flarewitness.ingest.ezcsv import EzCsvFormatError, iter_ezcsv_dir
+from flarewitness.policy import LICENCE_NOTICE, LICENCE_NOTICE_SHORT
 from flarewitness.synthetic import generate_synthetic_ezcsv
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -23,6 +24,11 @@ def write_schemas(out_dir: Path) -> list[Path]:
             encoding="utf-8",
         )
         written.append(path)
+    notice = out_dir / "licence-notice.json"
+    notice.write_text(
+        json.dumps({"full": LICENCE_NOTICE, "short": LICENCE_NOTICE_SHORT}, indent=2) + "\n",
+        encoding="utf-8",
+    )
     return written
 
 

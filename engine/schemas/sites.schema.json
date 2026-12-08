@@ -127,6 +127,12 @@
       "title": "Is Test Data",
       "type": "boolean"
     },
+    "licence_notice": {
+      "const": "This product was made utilizing VIIRS Nightfire (VNF) nightly data produced by the Earth Observation Group, Payne Institute for Public Policy, Colorado School of Mines.",
+      "description": "Exact notice required by the VNF Academic Licence on every product.",
+      "title": "Licence Notice",
+      "type": "string"
+    },
     "model_version": {
       "title": "Model Version",
       "type": "string"
@@ -149,6 +155,7 @@
     "generated_at",
     "as_of_month",
     "is_test_data",
+    "licence_notice",
     "sites"
   ],
   "title": "SitesFile",

@@ -6,6 +6,11 @@ export type GeneratedAt = string;
  * True for any output built from synthetic input.
  */
 export type IsTestData = boolean;
+/**
+ * Exact notice required by the VNF Academic Licence on every product.
+ */
+export type LicenceNotice =
+  "This product was made utilizing VIIRS Nightfire (VNF) nightly data produced by the Earth Observation Group, Payne Institute for Public Policy, Colorado School of Mines.";
 export type ModelVersion = string;
 export type SchemaVersion = string;
 export type FacilityName = string | null;
@@ -29,6 +34,7 @@ export interface SitesFile {
   as_of_month: AsOfMonth;
   generated_at: GeneratedAt;
   is_test_data: IsTestData;
+  licence_notice: LicenceNotice;
   model_version: ModelVersion;
   schema_version: SchemaVersion;
   sites: Sites;

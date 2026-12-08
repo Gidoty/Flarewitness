@@ -20,6 +20,7 @@ writeFileSync(
   `/* Generated from engine/schemas/licence-notice.json. Do not edit. Run \`make schema\`. */
 export const LICENCE_NOTICE = ${JSON.stringify(notice.full)};
 export const LICENCE_NOTICE_SHORT = ${JSON.stringify(notice.short)};
+export const SYNTHETIC_NOTICE = ${JSON.stringify(notice.synthetic)};
 `,
 );
 console.log("wrote lib/generated/licence.ts");

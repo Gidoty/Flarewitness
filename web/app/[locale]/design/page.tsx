@@ -106,8 +106,9 @@ export default async function DesignPage({ params }: { params: Promise<{ locale:
       <section aria-labelledby="source" className="space-y-3">
         <h2 id="source" className="text-xl">Source notice (licence condition)</h2>
         <p className="max-w-2xl text-sm text-ink-2">Shown under every chart, map and packet. The short form is for tight spaces only.</p>
-        <SourceNotice />
-        <SourceNotice variant="short" />
+        <SourceNotice mode="real" />
+        <SourceNotice mode="real" variant="short" />
+        <SourceNotice mode="test" />
       </section>
 
       <section aria-labelledby="notices" className="space-y-3">

@@ -7,7 +7,9 @@ import { RateChart, type ChartMonth } from "@/components/charts/rate-chart";
 import { StatusMark } from "@/components/ui/marks";
 import { Notice } from "@/components/ui/notice";
 import { SourceNotice } from "@/components/ui/source-notice";
-import { loadSite, loadSiteIds, statusOf } from "@/lib/data";
+import { TestWatermark } from "@/components/ui/test-watermark";
+import { PARAMETERS } from "@/lib/generated/parameters";
+import { loadSite, loadSiteIds, loadSourceName, statusOf } from "@/lib/data";
 import { routing } from "@/i18n/routing";
 import { localePath } from "@/lib/locale-path";
 import { monthStatus } from "@/lib/status";
@@ -42,6 +44,9 @@ export default async function SitePage({ params }: { params: Promise<{ locale: s
   const e = await getTranslations("estimate");
 
   const { site, months, asOf } = data;
+  const mode = data.isTestData ? "test" : "real";
+  const placeSource = await loadSourceName(site.nearest_place_source_id);
+  const latestWitness = months.find((x) => x.month === asOf)?.witness;
   const { status, month: latest } = statusOf(months, asOf);
 
   const chartMonths: ChartMonth[] = months.map((x) => {
@@ -55,6 +60,8 @@ export default async function SitePage({ params }: { params: Promise<{ locale: s
   const anyOperator = months.some((x) => x.operator_reported_mcm !== null);
 
   return (
+    <div className="relative">
+    {data.isTestData ? <TestWatermark /> : null}
     <div className="mx-auto max-w-page px-4 py-8 sm:px-6 sm:py-12">
       <Link href={localePath(locale, "/")} className="inline-flex min-h-11 items-center gap-2 text-sm text-action underline underline-offset-2">
         <ArrowLeft aria-hidden className="size-4" />
@@ -66,12 +73,12 @@ export default async function SitePage({ params }: { params: Promise<{ locale: s
       ) : null}
 
       <header className="mt-6 max-w-3xl">
-        <h1 className="text-3xl">{fill(t("title"), { id: site.site_id })}</h1>
+        <h1 className="text-3xl">{site.nearest_place ? t("nearPlace", { place: site.nearest_place }) : fill(t("title"), { id: site.site_id })}</h1>
+        {site.nearest_place ? <p className="mt-1 text-sm text-ink-3">{fill(t("siteCode"), { id: site.site_id })}</p> : null}
         <p className="mt-2 text-lg text-ink-2">
-          {m(`state.${site.state}`)}
-          {site.nearest_place ? `, near ${site.nearest_place}` : ""}. {site.lat.toFixed(2)}°N, {site.lon.toFixed(2)}°E.
+          {m(`state.${site.state}`)}. {site.lat.toFixed(2)}°N, {site.lon.toFixed(2)}°E.
         </p>
-        <p className="mt-1 text-sm text-ink-3">{t("position")}{site.nearest_place ? "" : ` ${t("placeUnknown")}.`}</p>
+        <p className="mt-1 text-sm text-ink-3">{t("position")}{site.nearest_place ? ` ${t("placeSource", { source: placeSource ?? "gazetteer", km: PARAMETERS.place_max_km })}` : ` ${t("placeUnknown")}.`}</p>
       </header>
 
       <Notice variant="estimate" className="mt-6 max-w-3xl" title={e("label")}>
@@ -109,7 +116,7 @@ export default async function SitePage({ params }: { params: Promise<{ locale: s
             }}
           />
         </div>
-        <SourceNotice className="mt-3" />
+        <SourceNotice mode={mode} className="mt-3" />
       </section>
 
       <section aria-labelledby="table" className="mt-10">
@@ -146,7 +153,20 @@ export default async function SitePage({ params }: { params: Promise<{ locale: s
       <div className="mt-10 grid max-w-4xl gap-4 md:grid-cols-3">
         <section aria-labelledby="witness" className="rounded-md border border-line bg-surface p-5">
           <h2 id="witness" className="flex items-center gap-2 text-lg"><Users aria-hidden className="size-5" />{t("witnessTitle")}</h2>
-          <p className="mt-3 text-ink-2">{t("witnessEmpty")}</p>
+          {latestWitness && latestWitness !== "fewer_than_3" ? (
+            <>
+              {data.isTestData ? <p className="mt-3 text-sm font-semibold text-notice-ink">{t("testWitness")}</p> : null}
+              <p className="mt-3 font-semibold">{fill(t("witnessCounts"), { n: latestWitness.reports, month: longMonth(asOf) })}</p>
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-ink-2">
+                <li>{fill(t("witnessUnlit"), { n: latestWitness.unlit })}</li>
+                <li>{fill(t("witnessSmell"), { n: latestWitness.smell })}</li>
+                <li>{fill(t("witnessSmoke"), { n: latestWitness.black_smoke })}</li>
+                <li>{fill(t("witnessLoud"), { n: latestWitness.loud })}</li>
+              </ul>
+            </>
+          ) : (
+            <p className="mt-3 text-ink-2">{t("witnessEmpty")}</p>
+          )}
           <p className="mt-2 text-sm text-ink-3">{t("witnessNote")}</p>
         </section>
         <section aria-labelledby="operator" className="rounded-md border border-line bg-surface p-5">
@@ -165,6 +185,7 @@ export default async function SitePage({ params }: { params: Promise<{ locale: s
       </div>
 
       <p className="mt-10 max-w-3xl text-sm text-ink-3">{fill(t("source"), { version: data.modelVersion })}</p>
+    </div>
     </div>
   );
 }

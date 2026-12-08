@@ -14,6 +14,14 @@ LICENCE_NOTICE: Final = (
     "Earth Observation Group, Payne Institute for Public Policy, Colorado School of Mines."
 )
 LICENCE_NOTICE_SHORT: Final = "Source: VIIRS Nightfire, Colorado School of Mines."
+# Shown instead of the licence notice while the data is synthetic. The licence notice may
+# appear only on products that really use VNF data, so test output must never carry it.
+SYNTHETIC_NOTICE: Final = "Synthetic test data. Not derived from satellite observations."
+
+
+def notice_for(is_test: bool) -> str:
+    return SYNTHETIC_NOTICE if is_test else LICENCE_NOTICE
+
 
 # Rule 2: nothing finer than a month is ever published.
 PUBLISHED_RESOLUTION: Final = "month"

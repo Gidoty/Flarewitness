@@ -21,7 +21,8 @@ from flarewitness.contract import (
     Source,
     SourcesFile,
 )
-from flarewitness.policy import LICENCE_NOTICE
+from flarewitness.gazetteer import Place
+from flarewitness.policy import notice_for
 from flarewitness.sites.catalogue import CatalogueSite
 
 
@@ -49,6 +50,7 @@ def export_all(
     git_sha: str | None,
     rerun_command: str,
     primary_source_id: str,
+    places: Mapping[str, Place] | None = None,
 ) -> list[Path]:
     if is_test and "published" in out_dir.resolve().parts and "demo" not in out_dir.resolve().parts:
         raise ExportError("test data must never be written to a published directory")
@@ -62,7 +64,7 @@ def export_all(
         "generated_at": generated_at,
         "as_of_month": months[-1],
         "is_test_data": is_test,
-        "licence_notice": LICENCE_NOTICE,
+        "licence_notice": notice_for(is_test),
     }
     site_dir = out_dir / "sites"
     if site_dir.exists():
@@ -78,14 +80,17 @@ def export_all(
         _write(path, SiteSeriesFile(**envelope, site_id=s.site_id, months=ms))
         written.append(path)
 
+    place_of: Mapping[str, Place] = places or {}
     public_sites = [
         Site(
             site_id=s.site_id,
             lat=s.lat,
             lon=s.lon,
             state=s.state,
-            nearest_place=None,
-            nearest_place_source_id=None,
+            nearest_place=place_of[s.site_id].name if s.site_id in place_of else None,
+            nearest_place_source_id=place_of[s.site_id].source_id
+            if s.site_id in place_of
+            else None,
             operator_name=None,
             facility_name=None,
             official_source_id=None,

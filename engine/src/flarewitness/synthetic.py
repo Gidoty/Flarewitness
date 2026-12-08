@@ -47,11 +47,19 @@ def generate_synthetic_ezcsv(
     nights: int = 120,
     n_sites: int = 12,
     quiet_site_last_nights: int = 30,
+    quiet_sites: tuple[int, ...] = (0,),
+    late_sites: tuple[int, ...] = (),
+    late_site_nights: int = 60,
     cloudy_share: float = 0.3,
     seed: int = 7,
     site_points: list[tuple[float, float]] | None = None,
 ) -> list[Path]:
-    """Write one file per night. Site 0 stops burning for the last ``quiet_site_last_nights``.
+    """Write one file per night.
+
+    Sites in ``quiet_sites`` stop burning for the last ``quiet_site_last_nights`` nights.
+
+    Sites in ``late_sites`` only start burning ``late_site_nights`` nights before the end, so they
+    have no baseline yet and show as "not enough data".
 
     On a "cloudy" night, no site is detected at all, which is what a real detections-only file
     looks like when the sky is covered.
@@ -73,7 +81,10 @@ def generate_synthetic_ezcsv(
         rows: list[list[str]] = []
         if not cloudy:
             for index, (lat, lon, temp, heat) in enumerate(sites):
-                if index == 0 and night >= nights - quiet_site_last_nights:
+                final_stretch = night >= nights - quiet_site_last_nights
+                if index in quiet_sites and final_stretch:
+                    continue
+                if index in late_sites and night < nights - late_site_nights:
                     continue
                 if rng.random() < 0.08:  # real flares are not seen on every clear night
                     continue

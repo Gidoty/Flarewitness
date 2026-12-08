@@ -4,17 +4,21 @@ from __future__ import annotations
 
 import argparse
 import json
+from collections.abc import Sequence
 from dataclasses import asdict
+from datetime import date, timedelta
 from pathlib import Path
 
 from flarewitness import MODEL_VERSION
 from flarewitness.boundaries import Boundaries
 from flarewitness.contract import SCHEMA_MODELS
 from flarewitness.ingest.ezcsv import EzCsvFormatError, iter_ezcsv_dir
+from flarewitness.model.witness import WitnessCounts
 from flarewitness.outline import write_outline_ts
 from flarewitness.params import Parameters
 from flarewitness.pipeline import PipelineError, run
-from flarewitness.policy import LICENCE_NOTICE, LICENCE_NOTICE_SHORT
+from flarewitness.policy import LICENCE_NOTICE, LICENCE_NOTICE_SHORT, SYNTHETIC_NOTICE
+from flarewitness.sites.catalogue import CatalogueSite
 from flarewitness.synthetic import generate_synthetic_ezcsv, sample_points_in
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -33,7 +37,11 @@ def write_schemas(out_dir: Path) -> list[Path]:
         written.append(path)
     notice = out_dir / "licence-notice.json"
     notice.write_text(
-        json.dumps({"full": LICENCE_NOTICE, "short": LICENCE_NOTICE_SHORT}, indent=2) + "\n",
+        json.dumps(
+            {"full": LICENCE_NOTICE, "short": LICENCE_NOTICE_SHORT, "synthetic": SYNTHETIC_NOTICE},
+            indent=2,
+        )
+        + "\n",
         encoding="utf-8",
     )
     params = out_dir / "parameters.json"
@@ -82,15 +90,34 @@ def main(argv: list[str] | None = None) -> int:
             if args.command == "demo-run":
                 demo_dir = REPO_ROOT / "data" / "demo"
                 points = sample_points_in(Boundaries.load(boundaries_path), 12)
+                demo_nights = 180
                 generate_synthetic_ezcsv(
-                    demo_dir / "raw", nights=180, quiet_site_last_nights=29, site_points=points
+                    demo_dir / "raw",
+                    nights=demo_nights,
+                    quiet_site_last_nights=29,
+                    # Site 0: unusual drop. Site 1: drop plus synthetic test witness reports.
+                    quiet_sites=(0, 1),
+                    # Site 8 starts 60 nights before the end, so it has no baseline yet.
+                    late_sites=(8,),
+                    site_points=points,
                 )
+                last_month = f"{date(2025, 1, 1) + timedelta(days=demo_nights - 1):%Y-%m}"
+
+                def demo_witness(
+                    sites: Sequence[CatalogueSite],
+                ) -> dict[str, dict[str, WitnessCounts]]:
+                    # SYNTHETIC test reports for the site nearest to demo point 1. Test data only.
+                    lat, lon = points[1]
+                    nearest = min(sites, key=lambda s: (s.lat - lat) ** 2 + (s.lon - lon) ** 2)
+                    return {nearest.site_id: {last_month: WitnessCounts(5, 4, 3, 1, 2)}}
+
                 summary = run(
                     demo_dir / "raw",
                     demo_dir / "published",
                     boundaries_path,
                     Parameters(),
                     is_test=True,
+                    witness_for=demo_witness,
                     rerun_command="make data-demo",
                 )
             else:

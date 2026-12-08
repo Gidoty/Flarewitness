@@ -9,6 +9,7 @@ import type { ReactNode } from "react";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { routing } from "@/i18n/routing";
+import { loadDataMode } from "@/lib/data";
 
 const inter = localFont({
   src: [
@@ -51,6 +52,7 @@ export default async function LocaleLayout({
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "nav" });
+  const mode = await loadDataMode();
 
   return (
     <html lang={locale} className={`${inter.variable} ${serif.variable}`}>
@@ -65,7 +67,7 @@ export default async function LocaleLayout({
           <main id="main" className="flex-1">
             {children}
           </main>
-          <SiteFooter />
+          <SiteFooter mode={mode} />
       </body>
     </html>
   );

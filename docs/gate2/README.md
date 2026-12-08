@@ -20,3 +20,11 @@ Budgets:
 
 Not in this gate: evidence packet download (Saturday), witness data (Friday), operator figures (Friday).
 Pidgin: map and site strings are English placeholders in `pcm.json` until the native reviewer sends wording.
+
+## Changes after Gate 2 approval (8 Dec)
+
+- The VNF licence notice shows only for real data. Synthetic data shows "Synthetic test data. Not derived from satellite observations." (engine `policy.notice_for`, enforced by the data contract).
+- Demo run shows all four statuses: 9 burning as usual, 1 unusual drop, 1 possible unlit flare or venting (synthetic test witness reports), 1 not enough data.
+- Diagonal TEST DATA watermark on the map and every site page while data is synthetic.
+- Sites are named "Near <town>" when a gazetteer town lies within 25 km, with the site code beneath. The interim gazetteer is Natural Earth (68 Nigerian towns, 8 inside the region), so most sites still show their code. Village names need GeoNames `NG.txt` (blocked from the build machine; see `data/reference/gazetteer/README.md`).
+- Engine fix: months before a site's first detection are no longer published, and no longer feed the baseline.

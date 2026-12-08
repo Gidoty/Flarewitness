@@ -23,7 +23,15 @@ def test_notice_text_is_exact() -> None:
 
 def test_contract_fixes_the_same_notice() -> None:
     allowed = get_args(Envelope.model_fields["licence_notice"].annotation)
-    assert allowed == (policy.LICENCE_NOTICE,)
+    assert allowed == (policy.LICENCE_NOTICE, policy.SYNTHETIC_NOTICE)
+
+
+def test_notice_follows_data_mode() -> None:
+    assert policy.notice_for(False) == policy.LICENCE_NOTICE
+    assert policy.notice_for(True) == policy.SYNTHETIC_NOTICE
+    assert (
+        policy.SYNTHETIC_NOTICE == "Synthetic test data. Not derived from satellite observations."
+    )
 
 
 def test_volume_is_off_by_default() -> None:
@@ -80,7 +88,7 @@ def _series(*months: dict[str, Any]) -> SiteSeriesFile:
             "model_version": "t",
             "as_of_month": "2026-11",
             "generated_at": datetime(2026, 12, 8, tzinfo=UTC),
-            "is_test_data": True,
+            "is_test_data": False,
             "licence_notice": policy.LICENCE_NOTICE,
             "site_id": "fw-demo",
             "months": list(months),

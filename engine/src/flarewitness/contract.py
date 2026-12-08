@@ -12,7 +12,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from flarewitness.policy import VOLUME_BASED_LEVELS, volume_publishable
+from flarewitness.policy import VOLUME_BASED_LEVELS, notice_for, volume_publishable
 
 DiscrepancyLevel = Literal[
     "no_operator_figure",
@@ -42,8 +42,22 @@ class Envelope(_Model):
     is_test_data: bool = Field(description="True for any output built from synthetic input.")
     licence_notice: Literal[
         "This product was made utilizing VIIRS Nightfire (VNF) nightly data produced by the "
-        "Earth Observation Group, Payne Institute for Public Policy, Colorado School of Mines."
-    ] = Field(description="Exact notice required by the VNF Academic Licence on every product.")
+        "Earth Observation Group, Payne Institute for Public Policy, Colorado School of Mines.",
+        "Synthetic test data. Not derived from satellite observations.",
+    ] = Field(
+        description=(
+            "Exact notice required by the VNF Academic Licence on every product made from real VNF "
+            "data. Synthetic output carries the synthetic notice instead, never the licence notice."
+        )
+    )
+
+    @model_validator(mode="after")
+    def _notice_matches_data_mode(self) -> Envelope:
+        if self.licence_notice != notice_for(self.is_test_data):
+            raise ValueError(
+                "the notice must match the data mode (licence notice for real data only)"
+            )
+        return self
 
 
 class InputFile(_Model):

@@ -272,3 +272,10 @@ Proposed numbers, open to change:
 | D7 | Supabase paid tier for the review period | Approve |
 
 Inputs: 2 or 3 sample ezCSV files plus data dictionary (by Tuesday noon), the operator or regulator documents you want used, a Pidgin reviewer, a Nigerian data-protection lawyer for the privacy notice, and a NASA FIRMS MAP_KEY (free) for the fallback.
+
+
+## Budget decisions (owner, 8 December 2026)
+
+- First-load JS for the home page: accepted at 162 kB gzipped (budget was 160 kB).
+- Map chunk: accepted at 304 kB gzipped (budget was 300 kB), plus a 151 kB worker, loaded lazily.
+- Revisit both before release if the owner asks.

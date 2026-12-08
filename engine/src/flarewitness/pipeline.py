@@ -4,13 +4,21 @@ from __future__ import annotations
 
 import subprocess
 from collections import defaultdict
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from pathlib import Path
 
 from flarewitness.boundaries import Boundaries
 from flarewitness.contract import InputFile, Source
+from flarewitness.gazetteer import (
+    GEONAMES_ID,
+    NATURAL_EARTH_ID,
+    Place,
+    load_geonames,
+    load_naturalearth,
+    nearest_place,
+)
 from flarewitness.ingest.ezcsv import SOURCE_ID, iter_ezcsv_dir
 from flarewitness.ingest.records import Detection
 from flarewitness.model.coverage import night_status
@@ -18,11 +26,14 @@ from flarewitness.model.monthly import build_months, month_counts
 from flarewitness.model.witness import WitnessCounts
 from flarewitness.params import Parameters
 from flarewitness.publish.export import export_all
-from flarewitness.sites.catalogue import build_catalogue, detected_sites_by_night
+from flarewitness.sites.catalogue import CatalogueSite, build_catalogue, detected_sites_by_night
 
 
 class PipelineError(RuntimeError):
     """The run cannot continue. The message says what to fix."""
+
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
 
 
 @dataclass(frozen=True, slots=True)
@@ -56,6 +67,9 @@ def run(
     generated_at: datetime | None = None,
     as_of: date | None = None,
     witness: Mapping[str, Mapping[str, WitnessCounts]] | None = None,
+    witness_for: Callable[[Sequence[CatalogueSite]], Mapping[str, Mapping[str, WitnessCounts]]]
+    | None = None,
+    gazetteer_dir: Path | None = None,
     rerun_command: str = "make data",
 ) -> RunSummary:
     params = params or Parameters()
@@ -85,9 +99,15 @@ def run(
     detected = detected_sites_by_night(detections, cell_to_site, params)
     status = night_status(sites, detections.keys(), detected, params)
 
+    if witness_for is not None:
+        witness = witness_for(sites)
+    places, place_sources = _places_for(sites, gazetteer_dir, params)
+
+    # A site has no record before the month it was first detected. Those months are left out of the
+    # counts, so a new flare shows no run of invented zero months and no baseline built from them.
     series = {
         s.site_id: build_months(
-            month_counts(status[s.site_id]),
+            [c for c in month_counts(status[s.site_id]) if c.month >= f"{s.first_night:%Y-%m}"],
             params,
             SOURCE_ID,
             as_of,
@@ -95,23 +115,36 @@ def run(
         )
         for s in sites
     }
-    source = Source(
-        id=SOURCE_ID,
-        name="VIIRS Nightfire, ezCSV nightly files" + (" (SYNTHETIC TEST DATA)" if is_test else ""),
-        publisher=(
-            "Earth Observation Group, Payne Institute for Public Policy, Colorado School of Mines"
-        ),
-        url="https://eogdata.mines.edu/products/vnf/",
-        licence="VIIRS Nightfire Academic Licence (26 January 2026)",
-        detail_level="standard",
-        retrieved_at=None,
-        input_files=inputs,
-    )
+    if is_test:
+        source = Source(
+            id=SOURCE_ID,
+            name="Synthetic test data",
+            publisher="FlareWitness test data generator (invented values)",
+            url="https://github.com/Gidoty/Flarewitness",
+            licence="Not applicable. Invented data, not derived from satellite observations.",
+            detail_level="standard",
+            retrieved_at=None,
+            input_files=inputs,
+        )
+    else:
+        source = Source(
+            id=SOURCE_ID,
+            name="VIIRS Nightfire, ezCSV nightly files",
+            publisher=(
+                "Earth Observation Group, Payne Institute for Public Policy, "
+                "Colorado School of Mines"
+            ),
+            url="https://eogdata.mines.edu/products/vnf/",
+            licence="VIIRS Nightfire Academic Licence (26 January 2026)",
+            detail_level="standard",
+            retrieved_at=None,
+            input_files=inputs,
+        )
     export_all(
         out_dir,
         sites=sites,
         series=series,
-        sources=[source],
+        sources=[source, *place_sources],
         input_files=inputs,
         parameters_sha256=params.sha256(),
         generated_at=generated_at,
@@ -119,6 +152,7 @@ def run(
         git_sha=_git_sha(),
         rerun_command=rerun_command,
         primary_source_id=SOURCE_ID,
+        places=places,
     )
     all_months = [m for ms in series.values() for m in ms]
     return RunSummary(
@@ -130,3 +164,48 @@ def run(
         corroborated=sum(m.corroborated_flag for m in all_months),
         out_dir=out_dir,
     )
+
+
+def _places_for(
+    sites: Sequence[CatalogueSite], gazetteer_dir: Path | None, params: Parameters
+) -> tuple[dict[str, Place], list[Source]]:
+    """Attach the nearest gazetteer place to each site. GeoNames is used when its file exists."""
+    directory = gazetteer_dir or REPO_ROOT / "data" / "reference" / "gazetteer"
+    geonames = directory / "NG.txt"
+    naturalearth = directory / "ne_populated_places_nigeria.geojson"
+    if geonames.exists():
+        places, source = (
+            load_geonames(geonames),
+            Source(
+                id=GEONAMES_ID,
+                name="GeoNames, Nigeria populated places",
+                publisher="GeoNames",
+                url="https://www.geonames.org/",
+                licence="CC BY 4.0",
+                detail_level="standard",
+                retrieved_at=None,
+                input_files=[],
+            ),
+        )
+    elif naturalearth.exists():
+        places, source = (
+            load_naturalearth(naturalearth),
+            Source(
+                id=NATURAL_EARTH_ID,
+                name="Natural Earth, populated places (towns only)",
+                publisher="Natural Earth",
+                url="https://www.naturalearthdata.com/",
+                licence="Public domain",
+                detail_level="standard",
+                retrieved_at=None,
+                input_files=[],
+            ),
+        )
+    else:
+        return {}, []
+    found: dict[str, Place] = {}
+    for s in sites:
+        place = nearest_place(places, s.lat, s.lon, params.place_max_km)
+        if place:
+            found[s.site_id] = place
+    return found, [source]

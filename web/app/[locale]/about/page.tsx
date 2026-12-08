@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Notice } from "@/components/ui/notice";
 import { SourceNotice } from "@/components/ui/source-notice";
+import { loadDataMode } from "@/lib/data";
 import { MODEL_VERSION, PARAMETERS as P } from "@/lib/generated/parameters";
 
 export const metadata: Metadata = {
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
 const ASSUMPTIONS: { name: string; value: string; why: string }[] = [
   { name: "Flare temperature floor", value: `${P.min_flare_temp_k} K`, why: "Detections cooler than this are treated as other heat sources, such as bush fires. Applied only when the source file gives a temperature." },
   { name: "Minimum detections to count as a site", value: `${P.site_min_detection_nights} nights`, why: "A location needs detections on at least this many nights in the whole record before it becomes a site. This removes one-off fires." },
+  { name: "Place name distance", value: `${P.place_max_km} km`, why: "A site is named after the nearest place in the gazetteer only if that place is this close. Otherwise it keeps its site code." },
   { name: "Boundary tolerance", value: `${P.boundary_tolerance_deg}° (about 3 km)`, why: "The state boundaries we use are generalised, so sites just outside the line are kept." },
   { name: "Neighbour radius", value: `${P.neighbour_radius_km} km`, why: "A night counts as observed at a site if nearby sites were detected or the site itself was." },
   { name: "Neighbours needed", value: `${P.neighbour_min_sites} sites`, why: "Fewer neighbours than this and the night is marked unobserved, because we cannot tell clear sky from cloud." },
@@ -30,6 +32,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("about");
+  const mode = await loadDataMode();
 
   return (
     <article className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
@@ -193,7 +196,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
             FlareWitness is independent. Naming the Earth Observation Group and the Colorado School of Mines credits the
             data source and does not mean they endorse this project.
           </p>
-          <SourceNotice className="rounded-md border border-line bg-sunken p-3" />
+          <SourceNotice mode={mode} className="rounded-md border border-line bg-sunken p-3" />
         </section>
 
         <section aria-labelledby="references" className="space-y-3">

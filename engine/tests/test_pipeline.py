@@ -10,7 +10,8 @@ from flarewitness.cli import BOUNDARIES
 from flarewitness.contract import SiteSeriesFile, SitesFile
 from flarewitness.model.witness import WitnessCounts
 from flarewitness.pipeline import PipelineError, run
-from flarewitness.policy import LICENCE_NOTICE
+from flarewitness.policy import SYNTHETIC_NOTICE
+from flarewitness.synthetic import generate_synthetic_ezcsv
 
 FIXED = datetime(2026, 12, 8, 12, 0, tzinfo=UTC)
 
@@ -24,7 +25,7 @@ def test_pipeline_writes_valid_monthly_files(raw_dir: Path, tmp_path: Path) -> N
     summary = _run(raw_dir, out)
     assert summary.sites == 12  # type: ignore[attr-defined]
     sites = SitesFile.model_validate_json((out / "sites.json").read_text())
-    assert sites.is_test_data and sites.licence_notice == LICENCE_NOTICE
+    assert sites.is_test_data and sites.licence_notice == SYNTHETIC_NOTICE
     assert sites.as_of_month == "2025-06"
     for s in sites.sites:
         series = SiteSeriesFile.model_validate_json(
@@ -119,3 +120,17 @@ def test_empty_input_gives_a_clear_error(tmp_path: Path) -> None:
     (tmp_path / "raw").mkdir()
     with pytest.raises(PipelineError, match="no .csv"):
         run(tmp_path / "raw", tmp_path / "demo" / "out", BOUNDARIES, is_test=True)
+
+
+def test_months_before_a_sites_first_detection_are_not_published(tmp_path: Path) -> None:
+    raw = tmp_path / "raw"
+    generate_synthetic_ezcsv(
+        raw, nights=120, late_sites=(1,), late_site_nights=40, n_sites=4, seed=3
+    )
+    run(raw, tmp_path / "demo" / "published", BOUNDARIES, is_test=True)
+    sites = json.loads((tmp_path / "demo" / "published" / "sites.json").read_text())["sites"]
+    for site in sites:
+        series = json.loads(
+            (tmp_path / "demo" / "published" / "sites" / f"{site['site_id']}.json").read_text()
+        )
+        assert min(m["month"] for m in series["months"]) >= site["first_detected_month"]

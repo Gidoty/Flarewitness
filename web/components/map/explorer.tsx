@@ -5,13 +5,16 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { StatusMark } from "@/components/ui/marks";
 import { Notice } from "@/components/ui/notice";
-import { SourceNotice } from "@/components/ui/source-notice";
+import { noticeText, type DataMode } from "@/components/ui/source-notice";
+import { TestWatermark } from "@/components/ui/test-watermark";
 import type { Status } from "@/lib/status";
 
 const SiteMap = dynamic(() => import("./site-map"), { ssr: false, loading: () => null });
 
 export type ExplorerSite = {
   id: string;
+  title: string; // display name: "Near Port Harcourt" or "Flare site fw..."
+  code: string | null; // site code, shown small beneath a place name
   lat: number;
   lon: number;
   state: string;
@@ -35,7 +38,7 @@ export type ExplorerLabels = {
   open: string;
   rate: string; // "Detected on {pct}% of observable nights"
   noRate: string;
-  siteName: string; // "Flare site {id}"
+  siteCode: string; // "Site code {id}"
   attribution: string;
   zoomIn: string;
   zoomOut: string;
@@ -48,7 +51,7 @@ function fill(template: string, values: Record<string, string | number>) {
   return template.replace(/\{(\w+)\}/g, (_, k: string) => String(values[k] ?? ""));
 }
 
-export function Explorer({ sites, labels }: { sites: ExplorerSite[]; labels: ExplorerLabels }) {
+export function Explorer({ sites, labels, mode }: { sites: ExplorerSite[]; labels: ExplorerLabels; mode: DataMode }) {
   const [filter, setFilter] = useState<Filter>("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [mapFailed, setMapFailed] = useState(false);
@@ -69,9 +72,9 @@ export function Explorer({ sites, labels }: { sites: ExplorerSite[]; labels: Exp
         lat: s.lat,
         lon: s.lon,
         status: s.status,
-        label: `${fill(labels.siteName, { id: s.id })}, ${s.statusLabel}`,
+        label: `${s.title}, ${s.statusLabel}`,
       })),
-    [sites, labels.siteName],
+    [sites],
   );
   const selected = sites.find((s) => s.id === selectedId) ?? null;
 
@@ -120,6 +123,7 @@ export function Explorer({ sites, labels }: { sites: ExplorerSite[]; labels: Exp
             {!mapShown ? (
               <p className="absolute inset-0 grid place-items-center text-sm text-ink-2" aria-live="polite">{labels.loadingMap}</p>
             ) : null}
+            {mode === "test" ? <TestWatermark /> : null}
             <SiteMap
               sites={mapSites}
               visibleIds={visibleIds}
@@ -133,7 +137,7 @@ export function Explorer({ sites, labels }: { sites: ExplorerSite[]; labels: Exp
               clusterLabel={labels.cluster}
             />
           </div>
-          <figcaption className="mt-2"><SourceNotice variant="full" /></figcaption>
+          <figcaption className="mt-2 text-xs text-ink-3">{noticeText(mode)}</figcaption>
         </figure>
       )}
 
@@ -142,7 +146,8 @@ export function Explorer({ sites, labels }: { sites: ExplorerSite[]; labels: Exp
           <div className="flex items-center gap-3">
             <StatusMark status={selected.status} size={24} />
             <p>
-              <span className="block font-semibold">{fill(labels.siteName, { id: selected.id })}</span>
+              <span className="block font-semibold">{selected.title}</span>
+              {selected.code ? <span className="block text-xs text-ink-3">{fill(labels.siteCode, { id: selected.code })}</span> : null}
               <span className="block text-sm text-ink-2">{selected.statusLabel}</span>
             </p>
           </div>
@@ -165,7 +170,8 @@ export function Explorer({ sites, labels }: { sites: ExplorerSite[]; labels: Exp
               >
                 <StatusMark status={s.status} size={22} />
                 <span className="min-w-0 flex-1">
-                  <span className="block font-semibold">{fill(labels.siteName, { id: s.id })}</span>
+                  <span className="block font-semibold">{s.title}</span>
+                  {s.code ? <span className="block text-xs text-ink-3">{fill(labels.siteCode, { id: s.code })}</span> : null}
                   <span className="block text-sm text-ink-2">
                     {s.state} · {s.statusLabel}
                   </span>

@@ -20,3 +20,15 @@ describe("VIIRS Nightfire licence notice", () => {
     }
   });
 });
+
+describe("notice follows the data mode", () => {
+  it("shows the licence notice only for real data", async () => {
+    const { noticeText } = await import("@/components/ui/source-notice");
+    const { SYNTHETIC_NOTICE } = await import("@/lib/generated/licence");
+    expect(noticeText("real")).toBe(LICENCE_NOTICE);
+    expect(noticeText("real", "short")).toBe(LICENCE_NOTICE_SHORT);
+    expect(noticeText("test")).toBe("Synthetic test data. Not derived from satellite observations.");
+    expect(noticeText("test", "short")).toBe(SYNTHETIC_NOTICE);
+    expect(noticeText("test")).not.toContain("VIIRS");
+  });
+});

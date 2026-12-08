@@ -21,6 +21,8 @@ class Parameters:
     neighbour_radius_km: float = 50.0
     neighbour_min_sites: int = 3
     neighbour_detect_share: float = 0.4
+    # Place names
+    place_max_km: float = 25.0  # a place name is used only if a gazetteer place is this close
     # Monthly rate and baseline
     min_file_nights_per_month: int = 20  # months with fewer nights of data are not published
     min_observable_nights: int = 8

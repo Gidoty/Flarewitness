@@ -46,3 +46,22 @@ export async function loadSite(siteId: string): Promise<SiteSeries | null> {
 export async function loadSiteIds(): Promise<string[]> {
   return (await readJson<SitesFile>("sites.json")).sites.map((s) => s.site_id);
 }
+
+/** Whether the published data is real or synthetic. Decides which source notice is shown. */
+export async function loadDataMode(): Promise<"real" | "test"> {
+  try {
+    return (await readJson<SitesFile>("sites.json")).is_test_data ? "test" : "real";
+  } catch {
+    return "real";
+  }
+}
+
+export async function loadSourceName(id: string | null): Promise<string | null> {
+  if (!id) return null;
+  try {
+    const file = await readJson<{ sources: { id: string; name: string }[] }>("sources.json");
+    return file.sources.find((s) => s.id === id)?.name ?? null;
+  } catch {
+    return null;
+  }
+}

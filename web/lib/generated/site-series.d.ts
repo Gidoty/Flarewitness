@@ -7,10 +7,11 @@ export type GeneratedAt = string;
  */
 export type IsTestData = boolean;
 /**
- * Exact notice required by the VNF Academic Licence on every product.
+ * Exact notice required by the VNF Academic Licence on every product made from real VNF data. Synthetic output carries the synthetic notice instead, never the licence notice.
  */
 export type LicenceNotice =
-  "This product was made utilizing VIIRS Nightfire (VNF) nightly data produced by the Earth Observation Group, Payne Institute for Public Policy, Colorado School of Mines.";
+  | "This product was made utilizing VIIRS Nightfire (VNF) nightly data produced by the Earth Observation Group, Payne Institute for Public Policy, Colorado School of Mines."
+  | "Synthetic test data. Not derived from satellite observations.";
 export type ModelVersion = string;
 export type BaselineHi = number | null;
 export type BaselineLo = number | null;

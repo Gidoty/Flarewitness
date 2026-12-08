@@ -67,7 +67,8 @@
     "accessibility": "Accessibility",
     "code": "Source code",
     "independent": "FlareWitness na independent project. When we call di name of Earth Observation Group and Colorado School of Mines, na to give credit for di data, e no mean say dem support FlareWitness.",
-    "monthly": "Di figures na monthly summary. We no dey publish di raw satellite records."
+    "monthly": "Di figures na monthly summary. We no dey publish di raw satellite records.",
+    "syntheticNote": "The data on this site is synthetic while real satellite data is awaited. Nothing here describes a real flare."
   },
   "errors": {
     "title": "Something no work",
@@ -165,6 +166,15 @@
     "interval": "95% interval {lo}% to {hi}%",
     "scrollHint": "Scroll sideways to see earlier months.",
     "nights": "{d} of {o}",
-    "statusDescriptionLabel": "What this means"
+    "statusDescriptionLabel": "What this means",
+    "nearPlace": "Near {place}",
+    "siteCode": "Site code {id}",
+    "placeSource": "Place name: {source}. The nearest town within {km} km, so the site may be some distance from it.",
+    "testWitness": "Test data: these witness reports are synthetic.",
+    "witnessCounts": "{n} reports in {month}",
+    "witnessUnlit": "{n} described an unlit flare",
+    "witnessSmell": "{n} reported a smell",
+    "witnessSmoke": "{n} reported black smoke",
+    "witnessLoud": "{n} reported unusual noise"
   }
 }

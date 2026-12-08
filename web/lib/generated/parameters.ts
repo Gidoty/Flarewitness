@@ -12,6 +12,7 @@ export const PARAMETERS = {
   "neighbour_detect_share": 0.4,
   "neighbour_min_sites": 3,
   "neighbour_radius_km": 50,
+  "place_max_km": 25,
   "public_min_cell": 3,
   "site_min_detection_nights": 12
 } as const;

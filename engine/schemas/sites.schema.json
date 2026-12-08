@@ -128,8 +128,11 @@
       "type": "boolean"
     },
     "licence_notice": {
-      "const": "This product was made utilizing VIIRS Nightfire (VNF) nightly data produced by the Earth Observation Group, Payne Institute for Public Policy, Colorado School of Mines.",
-      "description": "Exact notice required by the VNF Academic Licence on every product.",
+      "description": "Exact notice required by the VNF Academic Licence on every product made from real VNF data. Synthetic output carries the synthetic notice instead, never the licence notice.",
+      "enum": [
+        "This product was made utilizing VIIRS Nightfire (VNF) nightly data produced by the Earth Observation Group, Payne Institute for Public Policy, Colorado School of Mines.",
+        "Synthetic test data. Not derived from satellite observations."
+      ],
       "title": "Licence Notice",
       "type": "string"
     },

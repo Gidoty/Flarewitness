@@ -6,13 +6,17 @@ import argparse
 import json
 from pathlib import Path
 
+from flarewitness.boundaries import Boundaries
 from flarewitness.contract import SCHEMA_MODELS
 from flarewitness.ingest.ezcsv import EzCsvFormatError, iter_ezcsv_dir
 from flarewitness.outline import write_outline_ts
+from flarewitness.params import Parameters
+from flarewitness.pipeline import PipelineError, run
 from flarewitness.policy import LICENCE_NOTICE, LICENCE_NOTICE_SHORT
-from flarewitness.synthetic import generate_synthetic_ezcsv
+from flarewitness.synthetic import generate_synthetic_ezcsv, sample_points_in
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
+BOUNDARIES = REPO_ROOT / "data" / "reference" / "boundaries" / "rivers_bayelsa.geojson"
 
 
 def write_schemas(out_dir: Path) -> list[Path]:
@@ -40,6 +44,10 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("outline", help="Write the home page outline SVG data for the web app")
     demo = sub.add_parser("demo-data", help="Write SYNTHETIC ezCSV-style files (test data)")
     demo.add_argument("--out", type=Path, default=REPO_ROOT / "data" / "demo")
+    runp = sub.add_parser("run", help="Ingest raw ezCSV files and write public JSON")
+    runp.add_argument("--raw", type=Path, default=REPO_ROOT / "data" / "raw")
+    runp.add_argument("--out", type=Path, default=REPO_ROOT / "data" / "published")
+    sub.add_parser("demo-run", help="Run the whole pipeline on SYNTHETIC data (Test data)")
     inspect = sub.add_parser("inspect", help="Read ezCSV files and print a per-file report")
     inspect.add_argument("directory", type=Path)
     args = parser.parse_args(argv)
@@ -56,6 +64,33 @@ def main(argv: list[str] | None = None) -> int:
     elif args.command == "demo-data":
         paths = generate_synthetic_ezcsv(args.out)
         print(f"wrote {len(paths)} synthetic files to {args.out} (Test data, never published)")
+    elif args.command in ("run", "demo-run"):
+        boundaries_path = BOUNDARIES
+        try:
+            if args.command == "demo-run":
+                demo_dir = REPO_ROOT / "data" / "demo"
+                points = sample_points_in(Boundaries.load(boundaries_path), 12)
+                generate_synthetic_ezcsv(
+                    demo_dir / "raw", nights=180, quiet_site_last_nights=29, site_points=points
+                )
+                summary = run(
+                    demo_dir / "raw",
+                    demo_dir / "published",
+                    boundaries_path,
+                    Parameters(),
+                    is_test=True,
+                    rerun_command="make data-demo",
+                )
+            else:
+                summary = run(args.raw, args.out, boundaries_path, Parameters())
+        except (PipelineError, EzCsvFormatError) as error:
+            print(f"error: {error}")
+            return 2
+        print(
+            f"{summary.files} files, {summary.nights} nights, {summary.sites} sites, "
+            f"{summary.site_months} site-months, {summary.unusual_drop} unusual drops, "
+            f"{summary.corroborated} corroborated. Wrote {summary.out_dir}"
+        )
     elif args.command == "inspect":
         try:
             count = 0

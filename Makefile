@@ -1,4 +1,4 @@
-.PHONY: help setup test lint inspect-raw schema demo-data web-dev web-build guard
+.PHONY: help setup test lint inspect-raw schema demo-data data data-demo web-dev web-build guard
 
 help:
 	@echo "setup        install engine and web dependencies"
@@ -9,7 +9,8 @@ help:
 	@echo "demo-data    write SYNTHETIC ezCSV-style files to data/demo (Test data)"
 	@echo "web-dev      run the web app locally"
 	@echo "guard        fail if raw satellite data could be published"
-	@echo "(make data arrives with the model, planned for 9 December)"
+	@echo "data         run the pipeline on data/raw and write data/published"
+	@echo "data-demo    run the pipeline on SYNTHETIC data into data/demo (Test data)"
 
 setup:
 	cd engine && uv sync
@@ -41,3 +42,9 @@ web-dev:
 
 web-build:
 	cd web && pnpm build
+
+data:
+	cd engine && uv run flarewitness run --raw ../data/raw --out ../data/published
+
+data-demo:
+	cd engine && uv run flarewitness demo-run

@@ -20,6 +20,7 @@ export type Confidence = "low" | "medium" | "high";
 export type CorroboratedFlag = boolean;
 export type DiscrepancyLevel =
   | "no_operator_figure"
+  | "comparison_withheld"
   | "insufficient_data"
   | "consistent"
   | "satellite_above_small"

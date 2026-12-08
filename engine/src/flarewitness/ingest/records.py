@@ -7,7 +7,7 @@ never written to any published output.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime
 from typing import Literal
 
 SourceId = Literal["eog_viirs_nightfire_ezcsv", "nasa_firms_viirs_nrt"]
@@ -33,3 +33,4 @@ class FileReport:
     rows_kept: int
     rows_outside_region: int
     rows_invalid: int
+    night: date | None = None  # the night this file covers, from its name or its rows

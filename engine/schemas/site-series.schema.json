@@ -89,6 +89,7 @@
         "discrepancy_level": {
           "enum": [
             "no_operator_figure",
+            "comparison_withheld",
             "insufficient_data",
             "consistent",
             "satellite_above_small",

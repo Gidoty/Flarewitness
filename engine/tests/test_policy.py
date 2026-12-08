@@ -112,3 +112,11 @@ def test_wrong_notice_is_rejected() -> None:
 def test_no_field_finer_than_a_month() -> None:
     with pytest.raises(ValidationError):
         _series(_month(month="2026-11-03"))
+
+
+def test_operator_figure_with_blocked_year_is_withheld_not_compared() -> None:
+    from flarewitness.model.monthly import discrepancy_level
+
+    assert discrepancy_level("2026-11", None, TODAY) == "no_operator_figure"
+    assert discrepancy_level("2026-11", 12.0, TODAY) == "comparison_withheld"
+    assert discrepancy_level("2025-06", 12.0, TODAY) == "comparison_withheld"

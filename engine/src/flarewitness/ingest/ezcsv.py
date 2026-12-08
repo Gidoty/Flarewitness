@@ -17,6 +17,7 @@ import csv
 import gzip
 import hashlib
 import io
+import re
 from collections.abc import Iterator
 from datetime import UTC, date, datetime, time
 from pathlib import Path
@@ -53,6 +54,20 @@ def sha256_file(path: Path) -> str:
         for chunk in iter(lambda: handle.read(1 << 20), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+_DATE_IN_NAME = re.compile(r"(?<!\d)(20\d{2})-?(\d{2})-?(\d{2})(?!\d)")
+
+
+def night_from_filename(name: str) -> date | None:
+    """Find a YYYYMMDD or YYYY-MM-DD date in a file name (real VNF names contain dYYYYMMDD)."""
+    match = _DATE_IN_NAME.search(name)
+    if not match:
+        return None
+    try:
+        return date(int(match[1]), int(match[2]), int(match[3]))
+    except ValueError:
+        return None
 
 
 def _open_text(path: Path) -> TextIO:
@@ -155,6 +170,7 @@ def read_ezcsv(path: Path, region: BBox = REGION_BBOX) -> tuple[list[Detection],
         rows_kept=len(detections),
         rows_outside_region=rows_outside,
         rows_invalid=rows_invalid,
+        night=night_from_filename(path.name),
     )
     return detections, report
 

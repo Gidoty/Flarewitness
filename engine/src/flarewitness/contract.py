@@ -16,6 +16,7 @@ from flarewitness.policy import VOLUME_BASED_LEVELS, volume_publishable
 
 DiscrepancyLevel = Literal[
     "no_operator_figure",
+    "comparison_withheld",
     "insufficient_data",
     "consistent",
     "satellite_above_small",

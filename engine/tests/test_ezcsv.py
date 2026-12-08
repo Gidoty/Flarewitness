@@ -98,3 +98,21 @@ def test_cli_inspect_reports_and_fails_on_empty_dir(
     generate_synthetic_ezcsv(tmp_path, nights=2, seed=2)
     assert main(["inspect", str(tmp_path)]) == 0
     assert "SYNTHETIC_TEST_DATA_20250101.csv" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        ("VNF_npp_d20250103_noaa_v30-ez.csv.gz", (2025, 1, 3)),
+        ("night_2025-02-28.csv", (2025, 2, 28)),
+        ("SYNTHETIC_TEST_DATA_20250101.csv", (2025, 1, 1)),
+        ("no_date_here.csv", None),
+        ("bad_20251340.csv", None),
+    ],
+)
+def test_night_from_filename(name: str, expected: tuple[int, int, int] | None) -> None:
+    from datetime import date
+
+    from flarewitness.ingest.ezcsv import night_from_filename
+
+    assert night_from_filename(name) == (date(*expected) if expected else None)

@@ -23,3 +23,14 @@ export const LICENCE_NOTICE_SHORT = ${JSON.stringify(notice.short)};
 `,
 );
 console.log("wrote lib/generated/licence.ts");
+
+// Model parameters, so the About page shows the numbers the engine actually uses.
+const params = JSON.parse(readFileSync(path.join(schemaDir, "parameters.json"), "utf8"));
+writeFileSync(
+  path.join(outDir, "parameters.ts"),
+  `/* Generated from engine/schemas/parameters.json. Do not edit. Run \`make schema\`. */
+export const MODEL_VERSION = ${JSON.stringify(params.model_version)};
+export const PARAMETERS = ${JSON.stringify(params.parameters, null, 2)} as const;
+`,
+);
+console.log("wrote lib/generated/parameters.ts");

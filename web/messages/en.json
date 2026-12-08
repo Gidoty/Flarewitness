@@ -81,5 +81,9 @@
     "title": "Outline of Rivers and Bayelsa States",
     "description": "Simple outline of Rivers State and Bayelsa State in the Niger Delta, Nigeria. No flare sites are drawn yet.",
     "caption": "Flare sites are drawn here once results are published. Outline: Natural Earth, public domain, simplified."
+  },
+  "about": {
+    "englishOnlyTitle": "This page is in English",
+    "englishOnly": "The method page is only in English for now. A Nigerian Pidgin version will follow after review by a native speaker."
   }
 }

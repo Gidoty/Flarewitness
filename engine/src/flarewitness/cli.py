@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import argparse
 import json
+from dataclasses import asdict
 from pathlib import Path
 
+from flarewitness import MODEL_VERSION
 from flarewitness.boundaries import Boundaries
 from flarewitness.contract import SCHEMA_MODELS
 from flarewitness.ingest.ezcsv import EzCsvFormatError, iter_ezcsv_dir
@@ -32,6 +34,16 @@ def write_schemas(out_dir: Path) -> list[Path]:
     notice = out_dir / "licence-notice.json"
     notice.write_text(
         json.dumps({"full": LICENCE_NOTICE, "short": LICENCE_NOTICE_SHORT}, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    params = out_dir / "parameters.json"
+    params.write_text(
+        json.dumps(
+            {"model_version": MODEL_VERSION, "parameters": asdict(Parameters())},
+            indent=2,
+            sort_keys=True,
+        )
+        + "\n",
         encoding="utf-8",
     )
     return written

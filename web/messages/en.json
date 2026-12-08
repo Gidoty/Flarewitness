@@ -176,5 +176,88 @@
     "witnessSmell": "{n} reported a smell",
     "witnessSmoke": "{n} reported black smoke",
     "witnessLoud": "{n} reported unusual noise"
+  },
+  "witness": {
+    "title": "Report what you see at a flare",
+    "lede": "Tell us what you see, smell and hear near a flare site. It takes about two minutes. You do not need an account and you do not give your name.",
+    "consentTitle": "Before you start",
+    "consentDraft": "Draft for legal review",
+    "consentIntro": "Please read this. Then tick the box to continue.",
+    "consentCollect": "We keep: the flare site you choose, the time you saw it, your answers, and a photo or voice note if you add one.",
+    "consentNot": "We do not ask for: your name, phone number, address, account, or your phone's location.",
+    "consentPhoto": "Photos and voice notes can show or record people. Please do not photograph faces, and do not say names.",
+    "consentUse": "People at FlareWitness check each report before it counts. Only totals are shown to the public, and only when at least 3 reports agree on a site and month. Your own report is never shown.",
+    "consentCannot": "Because reports are anonymous, we cannot find yours later. We cannot delete one report for you after you send it.",
+    "consentCheck": "I have read this and I agree to send my report.",
+    "consentLink": "Read the full privacy notice (draft)",
+    "consentContinue": "Continue",
+    "siteLabel": "Which flare site is nearest to you?",
+    "siteHelp": "Choose from the list. We never ask for your exact position.",
+    "sitePlaceholder": "Choose a site",
+    "whenLabel": "When did you see it?",
+    "whenHelp": "Your phone's clock is used.",
+    "litLabel": "Is the flare burning?",
+    "lit": {
+      "lit": "Yes, it is burning",
+      "unlit": "No, there is no flame",
+      "unsure": "I am not sure"
+    },
+    "smokeLabel": "What colour is the smoke?",
+    "smoke": {
+      "none": "No smoke",
+      "white": "White",
+      "grey": "Grey",
+      "black": "Black",
+      "other": "Another colour"
+    },
+    "smellLabel": "Can you smell gas or fumes?",
+    "smell": {
+      "none": "No smell",
+      "slight": "A slight smell",
+      "strong": "A strong smell"
+    },
+    "noiseLabel": "How is the noise?",
+    "noise": {
+      "none": "No noise",
+      "usual": "The usual noise",
+      "louder_than_usual": "Louder than usual",
+      "hissing": "A hissing sound"
+    },
+    "photoLabel": "Photo (optional)",
+    "photoHelp": "Photograph the flare or the sky only. No faces. The photo is shrunk on your phone and its location data is removed.",
+    "photoRemove": "Remove photo",
+    "photoAdd": "Add a photo",
+    "voiceLabel": "Voice note (optional)",
+    "voiceHelp": "Up to 60 seconds. Do not say names.",
+    "voiceStart": "Record",
+    "voiceStop": "Stop recording",
+    "voiceRecording": "Recording",
+    "voiceRemove": "Remove recording",
+    "voiceUnsupported": "Voice notes do not work in this browser.",
+    "required": "Please answer this question.",
+    "submit": "Send report",
+    "submitting": "Sending",
+    "back": "Back",
+    "errorTitle": "Your report was not sent",
+    "errors": {
+      "not_configured": "Reports cannot be saved on this site yet. Your answers are still on this screen.",
+      "too_many_reports": "Too many reports from this connection for now. Please try again later.",
+      "store_failed": "We could not save your report. Please try again.",
+      "store_unavailable": "We could not reach the server. Check your connection and try again.",
+      "invalid_report": "Some answers are missing or wrong. Please check the form.",
+      "network": "No connection. Your answers are still on this screen. Try again when you are online."
+    },
+    "doneTitle": "Thank you. Your report was sent.",
+    "doneBody": "People at FlareWitness will check it before it counts. You will not be contacted.",
+    "doneTest": "This site is showing test data, so your report was saved as a test report and will not be counted.",
+    "another": "Send another report",
+    "noSites": "No flare sites are published yet, so reports cannot be sent."
+  },
+  "privacyPage": {
+    "title": "Privacy notice",
+    "draftTitle": "Draft for legal review",
+    "draftBody": "This notice is a draft. It has not been checked by a lawyer or against the Nigeria Data Protection Act 2023, and nothing on this site claims compliance with that Act.",
+    "englishOnlyTitle": "This page is in English",
+    "englishOnly": "The privacy notice is only in English for now."
   }
 }

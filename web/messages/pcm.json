@@ -176,5 +176,88 @@
     "witnessSmell": "{n} reported a smell",
     "witnessSmoke": "{n} reported black smoke",
     "witnessLoud": "{n} reported unusual noise"
+  },
+  "witness": {
+    "title": "Report wetin you see for flare",
+    "lede": "Tell us wetin you see, smell and hear near flare site. E go take like two minutes. You no need account and you no go give your name.",
+    "consentTitle": "Before you start",
+    "consentDraft": "Draft wey lawyer never check",
+    "consentIntro": "Abeg read dis one. Den tick di box make you continue.",
+    "consentCollect": "Wetin we dey keep: di flare site wey you choose, di time wey you see am, your answers, and photo or voice note if you add.",
+    "consentNot": "Wetin we no dey ask: your name, phone number, address, account, or where your phone dey.",
+    "consentPhoto": "Photo and voice note fit show or record people. Abeg no snap face, and no talk anybody name.",
+    "consentUse": "People for FlareWitness go check each report before e count. Na only total we dey show public, and only when at least 3 reports match for one site and month. We no go ever show your own report.",
+    "consentCannot": "Because reports no get name, we no fit find yours later. We no fit delete one report for you after you don send am.",
+    "consentCheck": "I don read dis one and I agree make I send my report.",
+    "consentLink": "Read di full privacy notice (draft)",
+    "consentContinue": "Continue",
+    "siteLabel": "Which flare site dey near you pass?",
+    "siteHelp": "Choose from di list. We no dey ask for your exact place.",
+    "sitePlaceholder": "Choose site",
+    "whenLabel": "Which time you see am?",
+    "whenHelp": "We dey use your phone clock.",
+    "litLabel": "Di flare dey burn?",
+    "lit": {
+      "lit": "Yes, e dey burn",
+      "unlit": "No, no fire",
+      "unsure": "I no sure"
+    },
+    "smokeLabel": "Which colour di smoke be?",
+    "smoke": {
+      "none": "No smoke",
+      "white": "White",
+      "grey": "Grey",
+      "black": "Black",
+      "other": "Another colour"
+    },
+    "smellLabel": "You fit smell gas or smoke?",
+    "smell": {
+      "none": "No smell",
+      "slight": "Small smell",
+      "strong": "Strong smell"
+    },
+    "noiseLabel": "How di noise be?",
+    "noise": {
+      "none": "No noise",
+      "usual": "Di usual noise",
+      "louder_than_usual": "E loud pass normal",
+      "hissing": "Hissing sound"
+    },
+    "photoLabel": "Photo (if you want)",
+    "photoHelp": "Snap di flare or sky only. No face. We go make di photo small for your phone and remove di place data inside.",
+    "photoRemove": "Remove photo",
+    "photoAdd": "Add photo",
+    "voiceLabel": "Voice note (if you want)",
+    "voiceHelp": "Up to 60 seconds. No talk anybody name.",
+    "voiceStart": "Record",
+    "voiceStop": "Stop",
+    "voiceRecording": "E dey record",
+    "voiceRemove": "Remove recording",
+    "voiceUnsupported": "Voice note no dey work for dis browser.",
+    "required": "Abeg answer dis question.",
+    "submit": "Send report",
+    "submitting": "E dey send",
+    "back": "Go back",
+    "errorTitle": "Your report no go",
+    "errors": {
+      "not_configured": "Dis site no fit save reports yet. Your answers still dey for dis screen.",
+      "too_many_reports": "Plenty reports don come from dis connection for now. Abeg try again later.",
+      "store_failed": "We no fit save your report. Abeg try again.",
+      "store_unavailable": "We no fit reach di server. Check your network and try again.",
+      "invalid_report": "Some answers no dey or dem wrong. Abeg check di form.",
+      "network": "No network. Your answers still dey for dis screen. Try again when network dey."
+    },
+    "doneTitle": "Thank you. Your report don go.",
+    "doneBody": "People for FlareWitness go check am before e count. Nobody go call you.",
+    "doneTest": "Dis site dey show test data, so we save your report as test report and e no go count.",
+    "another": "Send another report",
+    "noSites": "No flare site dey published yet, so reports no fit go."
+  },
+  "privacyPage": {
+    "title": "Privacy notice",
+    "draftTitle": "Draft for legal review",
+    "draftBody": "This notice is a draft. It has not been checked by a lawyer or against the Nigeria Data Protection Act 2023, and nothing on this site claims compliance with that Act.",
+    "englishOnlyTitle": "Dis page dey for English",
+    "englishOnly": "Di privacy notice dey for English only for now. (Draft wording, reviewer never check.)"
   }
 }

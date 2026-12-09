@@ -81,3 +81,14 @@ kept as long as the report is kept. The retention period is not yet set (see the
 ## 8. Reports made while data is synthetic
 
 While the site shows test data, `/api/witness` stores every report as a test report. Reviewers ignore them.
+
+## 7. Demo mode and test reports (set up 9 December 2026)
+
+Residents are testing the live site while it shows synthetic data. Every report submitted in that period is test data.
+
+- **Two guards mark it.** The web server sets `is_test = true` whenever the published data is synthetic. The database does the same on its own: while `app_settings.demo_mode = 'true'`, a trigger forces `is_test = true` on every new report, whatever the caller sent. Migration `20261209000005_demo_mode_test_flag.sql`.
+- **A test report can never become real.** A trigger rejects any update that changes `is_test` from true to false.
+- **Test reports are excluded from every public count.** The public view `witness_site_month` counts only `accepted` reports with `is_test = false`. Raw report rows are not readable by the public at all. Any job that feeds witness counts into the engine must filter the same way (`status = 'accepted' and not is_test`).
+- **Reviewing test reports.** They appear in the same queue, marked `is_test`. Review them like any other (accepting one has no public effect), or reject them as `spam` if they are junk.
+- **Going live.** Do both steps on the same day, in this order: (1) upload the real nightly files and set `FW_PRIVATE_SOURCE=supabase` in Vercel (see `docs/DATA_SOURCES.md`); (2) run `update public.app_settings set value = 'false' where key = 'demo_mode';`. Reports sent after step 2 are real. Everything sent before stays test data for good.
+

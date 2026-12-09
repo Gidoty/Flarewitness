@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
+import { countQueue, enqueue, queueAvailable, syncQueue } from "@/lib/witness/queue";
+import { sendReport } from "@/lib/witness/send";
 import { APP_VERSION, CONSENT_VERSION, LIT, NOISE, SMELL, SMOKE, type WitnessReport } from "@/lib/witness/schema";
 
 type Rec = Record<string, string>;
@@ -13,7 +15,7 @@ export type WitnessLabels = {
 };
 export type SiteOption = { id: string; title: string; code: string; state: string };
 
-type Step = "consent" | "form" | "done";
+type Step = "consent" | "form" | "done" | "queued";
 type Answers = { siteId: string; observedAt: string; lit: string; smoke: string; smell: string; noise: string };
 
 function fillN(t: string, n: number) {
@@ -50,6 +52,34 @@ export function WitnessFlow({
   const [recording, setRecording] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(0);
+  const [syncing, setSyncing] = useState(false);
+  const [sentNote, setSentNote] = useState(0);
+
+  const sync = useCallback(async () => {
+    if (!queueAvailable()) return;
+    setSyncing(true);
+    try {
+      const r = await syncQueue();
+      setPending(r.remaining);
+      if (r.sent) setSentNote((n) => n + r.sent);
+    } catch {
+      /* the queue stays as it is */
+    } finally {
+      setSyncing(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!queueAvailable()) return;
+    void countQueue().then(setPending, () => undefined);
+    const first = window.setTimeout(() => void sync(), 0);
+    const onOnline = () => void sync();
+    window.addEventListener("online", onOnline);
+    const timer = window.setInterval(() => void sync(), 60_000);
+    if ("serviceWorker" in navigator) void navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+    return () => { window.clearTimeout(first); window.removeEventListener("online", onOnline); window.clearInterval(timer); };
+  }, [sync]);
   const recorder = useRef<MediaRecorder | null>(null);
   const voiceSupported = typeof window !== "undefined" && typeof MediaRecorder !== "undefined" && !!navigator.mediaDevices?.getUserMedia;
 
@@ -78,28 +108,56 @@ export function WitnessFlow({
       lit: a.lit as WitnessReport["lit"], smoke: a.smoke as WitnessReport["smoke"], smell: a.smell as WitnessReport["smell"], noise: a.noise as WitnessReport["noise"],
       lang, consentVersion: CONSENT_VERSION, appVersion: APP_VERSION, hasPhoto: !!photo, hasVoice: !!voice,
     };
-    try {
-      const res = await fetch("/api/witness", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(report) });
-      const json = (await res.json()) as { ok: boolean; error?: string; uploads?: { photo?: string; voice?: string } };
-      if (!json.ok) { setError(json.error && labels.errors[json.error] ? json.error : "store_failed"); return; }
-      const puts: Promise<Response>[] = [];
-      if (photo && json.uploads?.photo) puts.push(fetch(json.uploads.photo, { method: "PUT", headers: { "Content-Type": "image/jpeg" }, body: photo }));
-      if (voice && json.uploads?.voice) puts.push(fetch(json.uploads.voice, { method: "PUT", headers: { "Content-Type": voice.type || "audio/webm" }, body: voice }));
-      await Promise.allSettled(puts);
-      setStep("done");
-    } catch {
-      setError("network");
-    } finally {
-      setSending(false);
-    }
+    const out = await sendReport(report, { photo, voice });
+    if (out.kind === "sent") setStep("done");
+    else if (out.kind === "retry" && (out.error === "network" || out.error === "store_unavailable") && queueAvailable()) {
+      try {
+        await enqueue({ id: report.id, report, photo, voice, queuedAt: new Date().toISOString(), attempts: 1 });
+        setPending(await countQueue());
+        setStep("queued");
+      } catch {
+        setError("network");
+      }
+    } else setError(labels.errors[out.error] ? out.error : "store_failed");
+    setSending(false);
   }
 
   const fieldset = "rounded-md border border-line bg-surface p-4";
   const legend = "px-1 text-base font-semibold";
   const opt = "flex min-h-11 cursor-pointer items-center gap-3 rounded-md border border-line-strong bg-surface px-4 py-2 has-[:checked]:border-action has-[:checked]:bg-action-soft has-[:checked]:font-semibold has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-action";
 
+  const banner = pending > 0 || sentNote > 0 ? (
+    <div className="mb-5 max-w-2xl" role="status">
+      {pending > 0 ? (
+        <Notice variant="info" title={fillN(L("pendingTitle"), pending)}>
+          <p>{L("pendingBody")}</p>
+          <Button type="button" variant="secondary" className="mt-3" disabled={syncing} onClick={() => void sync()}>{syncing ? L("syncing") : L("sendNow")}</Button>
+        </Notice>
+      ) : (
+        <Notice variant="info">{fillN(L("sentLater"), sentNote)}</Notice>
+      )}
+    </div>
+  ) : null;
+
+  if (step === "queued") {
+    return (
+      <section aria-live="polite" className="max-w-2xl rounded-md border border-line bg-surface p-6">
+        <h2 className="text-2xl">{L("queuedTitle")}</h2>
+        <p className="mt-3 text-ink-2">{L("queuedBody")}</p>
+        {testMode ? <Notice variant="estimate" className="mt-4">{L("doneTest")}</Notice> : null}
+        <div className="mt-5 flex flex-wrap gap-3">
+          <Button variant="secondary" disabled={syncing} onClick={() => void sync()}>{syncing ? L("syncing") : L("sendNow")}</Button>
+          <Button variant="ghost" onClick={() => { setA({ siteId: "", observedAt: localInputValue(new Date()), lit: "", smoke: "", smell: "", noise: "" }); setPhoto(null); setVoice(null); setStep("form"); }}>{L("another")}</Button>
+        </div>
+        <p className="mt-4 text-sm text-ink-2">{fillN(L("pendingTitle"), pending)}</p>
+      </section>
+    );
+  }
+
   if (step === "consent") {
     return (
+      <>
+      {banner}
       <section aria-labelledby="consent-title" className="max-w-2xl rounded-md border border-line bg-surface p-5 sm:p-6">
         <h2 id="consent-title" className="text-2xl">{L("consentTitle")}</h2>
         <p className="mt-1 text-sm font-semibold text-notice-ink">{L("consentDraft")}</p>
@@ -114,17 +172,21 @@ export function WitnessFlow({
         </label>
         <div className="mt-4"><Button size="lg" disabled={!agreed} onClick={() => setStep("form")}>{L("consentContinue")}</Button></div>
       </section>
+      </>
     );
   }
 
   if (step === "done") {
     return (
+      <>
+      {banner}
       <section aria-live="polite" className="max-w-2xl rounded-md border border-line bg-surface p-6">
         <h2 className="text-2xl">{L("doneTitle")}</h2>
         <p className="mt-3 text-ink-2">{L("doneBody")}</p>
         {testMode ? <Notice variant="estimate" className="mt-4">{L("doneTest")}</Notice> : null}
         <div className="mt-5"><Button variant="secondary" onClick={() => { setA({ siteId: "", observedAt: localInputValue(new Date()), lit: "", smoke: "", smell: "", noise: "" }); setPhoto(null); setVoice(null); setStep("form"); }}>{L("another")}</Button></div>
       </section>
+      </>
     );
   }
 
@@ -144,6 +206,8 @@ export function WitnessFlow({
   );
 
   return (
+    <>
+    {banner}
     <form onSubmit={submit} noValidate className="max-w-2xl space-y-5">
       <fieldset className={fieldset} aria-describedby={missing.includes("siteId") ? "err-siteId" : undefined}>
         <legend className={legend}>{L("siteLabel")}</legend>
@@ -202,5 +266,6 @@ export function WitnessFlow({
         <Button type="button" size="lg" variant="ghost" onClick={() => setStep("consent")}>{L("back")}</Button>
       </div>
     </form>
+    </>
   );
 }

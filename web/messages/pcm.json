@@ -259,7 +259,14 @@
     "noSites": "No flare site dey published yet, so reports no fit go.",
     "siteSearch": "Search by town, village, state or code",
     "siteNone": "No site match wetin you search.",
-    "siteCount": "{n} sites"
+    "siteCount": "{n} sites",
+    "queuedTitle": "We don save am for your phone",
+    "queuedBody": "Network no dey now, so we don save your report for dis phone. E go send by itself as network come back. Keep dis browser; no clear im data until di report don send.",
+    "pendingTitle": "{n} report(s) dey wait to send",
+    "pendingBody": "Dem dey saved for dis phone and dem go send as network come.",
+    "sendNow": "Send now",
+    "syncing": "E dey send…",
+    "sentLater": "{n} report(s) wey dey saved don send now. Thank you."
   },
   "privacyPage": {
     "title": "Privacy notice",

@@ -259,7 +259,14 @@
     "noSites": "No flare sites are published yet, so reports cannot be sent.",
     "siteSearch": "Search by town, village, state or code",
     "siteNone": "No site matches your search.",
-    "siteCount": "{n} sites"
+    "siteCount": "{n} sites",
+    "queuedTitle": "Saved on your phone",
+    "queuedBody": "There is no connection right now, so your report is saved on this phone. It will send by itself when you are back online. Keep this browser; do not clear its data until the report is sent.",
+    "pendingTitle": "{n} report(s) waiting to send",
+    "pendingBody": "These are saved on this phone and send when you have a connection.",
+    "sendNow": "Send now",
+    "syncing": "Sending…",
+    "sentLater": "{n} saved report(s) have now been sent. Thank you."
   },
   "privacyPage": {
     "title": "Privacy notice",

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { MethodFlow } from "@/components/illustrations/method-flow";
+import { EstimateLine } from "@/components/ui/estimate-line";
 import { Notice } from "@/components/ui/notice";
 import { SourceNotice } from "@/components/ui/source-notice";
 import { loadDataMode } from "@/lib/data";
@@ -10,6 +12,20 @@ export const metadata: Metadata = {
   description:
     "How FlareWitness turns satellite detections and community reports into nightly timelines and flags, every assumption we make, and what they cannot tell you.",
 };
+
+const TOC: [string, string][] = [
+  ["glance", "At a glance"],
+  ["three-sources", "Three sources"],
+  ["satellite", "What the satellite sees"],
+  ["nightly", "The nightly timeline"],
+  ["drop", "The flags"],
+  ["witness", "Community reports"],
+  ["operator", "Operator figures"],
+  ["assumptions", "Every assumption"],
+  ["limits", "What this cannot tell you"],
+  ["sources", "Data sources and licences"],
+  ["references", "References"],
+];
 
 const ASSUMPTIONS: { name: string; value: string; why: string }[] = [
   { name: "Flare temperature floor", value: `${P.min_flare_temp_k} K`, why: "Detections cooler than this are treated as other heat sources, such as bush fires. Applied only when the source file gives a temperature." },
@@ -36,42 +52,34 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
   const mode = await loadDataMode();
 
   return (
-    <article className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
-      <h1 className="text-3xl">About and method</h1>
-      <p className="mt-3 text-lg text-ink-2">
-        FlareWitness lets people near oil-field gas flares in Rivers and Bayelsa States compare three kinds of evidence
-        for each flare site. This page explains how each figure is made, every assumption behind it, and what it cannot
-        tell you.
-      </p>
-
-      {locale === "pcm" ? <Notice variant="info" className="mt-6" title={t("englishOnlyTitle")}>{t("englishOnly")}</Notice> : null}
-
-      <Notice variant="estimate" className="mt-6" title="Estimates, not verified">
-        Every figure here is an estimate with a stated uncertainty. A difference between sources is a question to ask. It
-        is not evidence that anyone broke a rule, and we make no claim about any company.
-      </Notice>
-
-      <nav aria-label="On this page" className="mt-8 rounded-md border border-line bg-surface p-4 text-sm">
+    <div className="mx-auto max-w-page px-4 py-8 sm:px-6 sm:py-12 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-12">
+      <nav aria-label="On this page" className="mb-8 rounded-lg border border-line bg-surface p-4 text-sm lg:sticky lg:top-24 lg:mb-0 lg:self-start lg:border-0 lg:bg-transparent lg:p-0">
         <p className="font-semibold">On this page</p>
-        <ol className="mt-2 grid gap-1 sm:grid-cols-2">
-          {[
-            ["three-sources", "Three sources"],
-            ["satellite", "What the satellite sees"],
-            ["nightly", "The nightly timeline"],
-            ["drop", "The flags"],
-            ["witness", "Community reports"],
-            ["operator", "Operator figures"],
-            ["assumptions", "Every assumption"],
-            ["limits", "What this cannot tell you"],
-            ["sources", "Data sources and licences"],
-            ["references", "References"],
-          ].map(([id, label]) => (
-            <li key={id}><a className="inline-block min-h-11 py-2.5 text-action underline underline-offset-2" href={`#${id}`}>{label}</a></li>
+        <ol className="mt-2 grid gap-x-4 sm:grid-cols-2 lg:grid-cols-1">
+          {TOC.map(([id, label]) => (
+            <li key={id}><a className="inline-flex min-h-11 items-center text-ink-2 underline-offset-2 hover:text-action hover:underline" href={`#${id}`}>{label}</a></li>
           ))}
         </ol>
       </nav>
 
-      <div className="mt-10 space-y-12">
+      <article className="min-w-0">
+      <h1 className="text-3xl sm:text-4xl">About and method</h1>
+      <p className="mt-3 max-w-3xl text-lg text-ink-2">
+        FlareWitness lets people near oil-field gas flares in Rivers and Bayelsa States compare three kinds of evidence
+        for each flare site. This page explains how each figure is made, every assumption behind it, and what it cannot
+        tell you.
+      </p>
+      <EstimateLine className="mt-3" />
+
+      {locale === "pcm" ? <Notice variant="info" className="mt-6" title={t("englishOnlyTitle")}>{t("englishOnly")}</Notice> : null}
+
+      <section id="glance" aria-labelledby="glance-title" className="mt-8">
+        <h2 id="glance-title" className="text-2xl">At a glance</h2>
+        <p className="mt-2 max-w-3xl text-ink-2">A flag is built in four steps. Nothing is averaged over weeks or months.</p>
+        <div className="mt-4"><MethodFlow n={P.run_min_nights} unlit={P.corroboration_min_unlit_reports} /></div>
+      </section>
+
+      <div className="mt-12 max-w-4xl space-y-12">
         <section aria-labelledby="three-sources" className="space-y-3">
           <h2 id="three-sources" className="text-2xl">Three sources</h2>
           <p>Each site page can show up to three things side by side.</p>
@@ -224,6 +232,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
           <p className="text-sm text-ink-3">The citations and DOIs are as given in the VIIRS Nightfire Academic Licence.</p>
         </section>
       </div>
-    </article>
+      </article>
+    </div>
   );
 }

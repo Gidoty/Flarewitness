@@ -4,6 +4,8 @@ Open-source public-interest software that lets people living beside gas flares i
 
 **Every figure is an estimate, not verified.** FlareWitness never accuses anyone of wrongdoing. See `docs/PLAN.md` for the method, data model and build plan, and `CLAUDE.md` for the project brief.
 
+**Live site:** https://flarewitness.vercel.app (demo mode: synthetic test data).
+
 ## Status
 
 Prototype in active build for 14 December 2026. Gate 1 (design system and shell) is done. See `docs/PLAN.md` section 5.

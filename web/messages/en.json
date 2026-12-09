@@ -18,11 +18,12 @@
   "estimate": {
     "label": "Estimates, not verified",
     "body": "Satellite figures here are estimates. They are not verified, and they do not show that anyone broke a rule.",
-    "link": "How we make them"
+    "link": "How we make them",
+    "short": "Satellite figures are estimates and do not show that anyone broke a rule."
   },
   "home": {
-    "title": "Gas flares in Rivers and Bayelsa, checked from space and from the ground",
-    "lede": "FlareWitness puts satellite heat detections, operator figures and reports from trained community witnesses side by side, one site at a time.",
+    "title": "Gas flares in the Niger Delta, checked from space and from the ground",
+    "lede": "FlareWitness sets satellite heat detections beside reports from trained community witnesses, and beside official figures where those are published. You can check one flare site at a time.",
     "ctaReport": "Report what you see",
     "ctaMethod": "How the estimates are made",
     "legendTitle": "How to read the map",
@@ -30,7 +31,21 @@
     "sitesTitle": "Flare sites",
     "emptyTitle": "Site results are not published yet",
     "emptyBody": "The first satellite results appear here after the first data run. You can already send a witness report.",
-    "loading": "Loading flare sites"
+    "loading": "Loading flare sites",
+    "eyebrow": "Rivers and Bayelsa States, Niger Delta",
+    "mapLede": "Each marker is one flare site, placed to about 1 km. Select a site to read its status and nightly timeline.",
+    "countsTitle": "Sites by satellite status",
+    "countsNote": "Latest night in the data. A status is a prompt to look closer, never a verdict.",
+    "sitesCount": "{n} flare sites",
+    "cardsTitle": "All flare sites",
+    "cardsEmpty": "No site matches this filter. Choose All sites to see every one.",
+    "howTitle": "How it works",
+    "howLede": "Three kinds of evidence go in. A public, checkable evidence packet comes out.",
+    "whyTitle": "Why this matters",
+    "whyBody": "In 2018 the official figure for gas flared in Nigeria was 282 billion cubic feet. A satellite estimate for the same year was 472.4. The article linked under the chart discusses why such figures differ. Differences can have ordinary causes, such as method and coverage. A gap is a question to ask, not a finding about anyone.",
+    "whyBody2": "FlareWitness adds a third source: people who live next to the flare and can see, smell and hear what a satellite cannot.",
+    "reportTitle": "Live near a flare?",
+    "reportBody": "Send an anonymous report from your phone. It works offline and sends when you have a signal."
   },
   "status": {
     "normal": {
@@ -61,14 +76,13 @@
     "insufficient": "Not enough data to compare"
   },
   "footer": {
-    "about": "FlareWitness is open-source public-interest software. Code is MIT licensed. Data we create is CC BY 4.0, subject to the licences of its sources.",
+    "licence": "Data FlareWitness creates (witness counts, place names, method text) is CC BY 4.0. Satellite images are not CC BY: they are shown under the VIIRS Nightfire Academic Licence. FlareWitness is independent and is not endorsed by the data provider. Code is MIT licensed.",
+    "demo": "Demo mode: the data on this site is synthetic while real satellite data is awaited.",
+    "method": "How it works",
     "sources": "Data sources",
     "privacy": "Privacy notice (draft for legal review)",
     "accessibility": "Accessibility",
-    "code": "Source code",
-    "independent": "FlareWitness is an independent project. Naming the Earth Observation Group and the Colorado School of Mines credits the data source and does not mean they endorse FlareWitness.",
-    "monthly": "Satellite results are shown as pictures of single nights. Raw satellite records and monthly figures are not published.",
-    "syntheticNote": "The data on this site is synthetic while real satellite data is awaited. Nothing here describes a real flare."
+    "code": "Source code"
   },
   "errors": {
     "title": "Something went wrong",
@@ -153,7 +167,22 @@
     "packetTitle": "Evidence packet",
     "packetBody": "A one-page PDF with the nightly timeline, plus the method, parameters, witness counts and hashes, in one zip file. Anyone can check later that the file has not been changed.",
     "packetButton": "Download packet, {date}",
-    "packetVerify": "Check a packet you received"
+    "packetVerify": "Check a packet you received",
+    "chart": {
+      "title": "{n} witness reports in the last 13 weeks, by type",
+      "unlit": "Unlit flare",
+      "smell": "Smell",
+      "black_smoke": "Black smoke",
+      "loud": "Unusual noise",
+      "fewer": "fewer than {min}"
+    },
+    "compareTitle": "Operator figure and comparison",
+    "operatorShort": "Operator figure: none published",
+    "compareShort": "Comparison with satellite: not shown.",
+    "compareWhyWithheld": "The satellite data licence does not allow volume estimates for the current and previous year.",
+    "compareWhyNone": "There is no operator figure to compare with.",
+    "witnessShort": "Fewer than 3 community reports in the last 13 weeks, so none are shown.",
+    "keyTitle": "Key to the timeline"
   },
   "witness": {
     "title": "Report what you see at a flare",
@@ -247,5 +276,59 @@
     "draftBody": "This notice is a draft. It has not been checked by a lawyer or against the Nigeria Data Protection Act 2023, and nothing on this site claims compliance with that Act.",
     "englishOnlyTitle": "This page is in English",
     "englishOnly": "The privacy notice is only in English for now."
+  },
+  "ribbon": {
+    "label": "Demo mode:",
+    "body": "synthetic test data. Nothing on this site describes a real flare yet."
+  },
+  "blind": {
+    "aHead": "A burning flare",
+    "aText": "The satellite sees its heat, night after night.",
+    "aTitle": "A burning flare seen by satellite",
+    "aAlt": "Night scene. A flare stack burns with a bright flame. A satellite above sends a beam down and detects the heat. A house stands nearby with a lit window.",
+    "bHead": "An unlit flare that vents gas",
+    "bText": "No flame means no heat, so the satellite sees nothing. A neighbour can still smell the gas and report it.",
+    "bTitle": "An unlit venting flare that the satellite misses",
+    "bAlt": "Night scene. The same flare stack has no flame, only a dashed outline where it would be. Gas drifts toward a house. The satellite beam finds no heat, shown by a crossed circle. A person outside the house smells the gas and sends a report, shown by a speech bubble."
+  },
+  "how": {
+    "label": "How FlareWitness works, in four steps",
+    "step1": "1. Evidence",
+    "step2": "2. Check",
+    "step3": "3. Packet",
+    "step4": "4. Verify",
+    "satTitle": "Satellite nights",
+    "satText": "Heat detections from VIIRS Nightfire, shown as a picture for each night.",
+    "witTitle": "Witness reports",
+    "witText": "Trained residents report what they see, smell and hear.",
+    "offTitle": "Official figures",
+    "offText": "Shown only where an operator or regulator has published them.",
+    "checkTitle": "The check",
+    "checkText": "We look for runs of nights without a detection, and for witness reports on the same nights.",
+    "packetTitle": "Evidence packet",
+    "packetText": "A PDF page and a zip with the method, model version and hashes.",
+    "verifyTitle": "Public verification",
+    "verifyText": "Anyone can upload a packet. The browser checks its hash against a public log."
+  },
+  "gas": {
+    "title": "Nigeria 2018: gas flared, official reports and a satellite estimate",
+    "alt": "Bar chart. Officially reported gas flared in Nigeria in 2018: {official} billion cubic feet. Satellite estimate for the same year: {satellite} billion cubic feet.",
+    "axis": "Billion cubic feet (bcf)",
+    "official": "Officially reported",
+    "satellite": "Satellite estimate",
+    "colSource": "Source of figure",
+    "note": "Figures for 2018 as cited in the article. They are not FlareWitness estimates.",
+    "sourceLink": "Source: BusinessDay"
+  },
+  "methodFlow": {
+    "label": "From nightly states to a flag, in four steps",
+    "nightsTitle": "Label each night",
+    "nightsText": "Detected, not detected on an observable night, or not observable because of cloud or no pass.",
+    "runTitle": "Count the run",
+    "runText": "Count observable nights in a row without a detection. Cloudy nights are skipped. At {n} the site is flagged.",
+    "witnessTitle": "Check with witnesses",
+    "witnessText": "At least {n} witness reports of an unlit flare inside the run corroborate the flag.",
+    "flagTitle": "A flag, never a verdict",
+    "flagText": "A flag is a prompt to look closer. It does not say why a flare is quiet."
   }
 }

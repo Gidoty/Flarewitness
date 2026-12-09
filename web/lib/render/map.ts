@@ -107,7 +107,7 @@ export function mapSvg(
   if (isTest) {
     const cx = v.x + v.w / 2;
     const cy = v.y + (v.h - 30) / 2;
-    out.push(`<text x="${cx}" y="${cy}" font-size="${(0.15 * v.w).toFixed(0)}" font-weight="600" fill="${C.ink}" fill-opacity="0.09" text-anchor="middle" transform="rotate(-30 ${cx} ${cy})">TEST DATA</text>`);
+    out.push(`<text x="${cx}" y="${cy}" font-size="${(0.1 * v.w).toFixed(0)}" font-weight="600" fill="${C.ink}" fill-opacity="0.06" text-anchor="middle" transform="rotate(-30 ${cx} ${cy})">TEST DATA</text>`);
   }
   out.push(`<text x="${v.x + PAD / 2}" y="${v.y + v.h - fs * 0.9}" font-size="${fs.toFixed(1)}" fill="${C.ink2}">${notice}</text>`, "</svg>");
   return out.join("");

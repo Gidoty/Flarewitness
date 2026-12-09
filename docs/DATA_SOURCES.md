@@ -39,4 +39,6 @@ Source: VIIRS Nightfire, Colorado School of Mines.
 
 **EOG reply, 9 December 2026.** "Monthly aggregation is not allowed. Nightly data is okay to publish but in a non-downloadable format." The product now follows this (see `docs/METHOD.md`).
 
-**Still open for the owner.** Confirm in writing that picture-only nightly display, and the run-based flags derived from it, are within the permission. Also confirm whether releasing our derived flags under CC BY 4.0 is permitted. Until then `DATA_LICENCE.md` says derived data is subject to the VNF Academic Licence.
+**Scope of the EOG reply.** EOG's reply of 9 December 2026 answered the owner's email, which requested access to the nine Niger Delta states under clause 1(f)(iii). The owner has decided to send no further email. FlareWitness publishes Rivers and Bayelsa only for now.
+
+**Licence of what we publish (owner decision, 9 December 2026).** CC BY 4.0 applies only to data FlareWitness creates: witness counts, place names and method text. VNF-derived images are not CC BY and are shown under the VNF Academic Licence. See `DATA_LICENCE.md`.

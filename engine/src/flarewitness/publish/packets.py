@@ -128,8 +128,10 @@ def _draw_timeline(c: Canvas, data: SiteNightsFile, x: float, top: float, cell: 
             pad = 1.2
             w = cell - 2 * pad
             if state == "detected":
-                c.setFillColorRGB(0.11, 0.14, 0.19)
-                c.rect(cx + pad, y + pad, w, w, stroke=0, fill=1)
+                c.setFillColorRGB(0.95, 0.55, 0.16)
+                c.setStrokeColorRGB(0.66, 0.34, 0.04)
+                c.setLineWidth(0.7)
+                c.rect(cx + pad, y + pad, w, w, stroke=1, fill=1)
             elif state == "not_detected":
                 c.setFillColorRGB(1, 1, 1)
                 c.setStrokeColorRGB(0.11, 0.14, 0.19)
@@ -154,9 +156,9 @@ def _draw_timeline(c: Canvas, data: SiteNightsFile, x: float, top: float, cell: 
                 c.setLineWidth(2)
                 c.rect(cx + 0.4, y + 0.4, cell - 0.8, cell - 0.8, stroke=1, fill=0)
             if day in witness:
-                c.setFillColorRGB(0.91, 0.66, 0.22)
-                c.setStrokeColorRGB(0.11, 0.14, 0.19)
-                c.setLineWidth(0.8)
+                c.setFillColorRGB(0.04, 0.33, 0.38)
+                c.setStrokeColorRGB(1, 1, 1)
+                c.setLineWidth(0.9)
                 px, py = cx + cell - 6.5, y + 6.5
                 if witness[day].unlit:
                     path = c.beginPath()
@@ -237,8 +239,10 @@ def _pdf(
         ("Not observable (cloud or no pass)", "none"),
     ):
         if kind == "detected":
-            c.setFillColorRGB(0.11, 0.14, 0.19)
-            c.rect(rx, ry - 3, 11, 11, stroke=0, fill=1)
+            c.setFillColorRGB(0.95, 0.55, 0.16)
+            c.setStrokeColorRGB(0.66, 0.34, 0.04)
+            c.setLineWidth(0.7)
+            c.rect(rx, ry - 3, 11, 11, stroke=1, fill=1)
         elif kind == "not_detected":
             c.setFillColorRGB(1, 1, 1)
             c.setStrokeColorRGB(0.11, 0.14, 0.19)
@@ -255,8 +259,8 @@ def _pdf(
         c.setFont("Helvetica", 8.5)
         c.drawString(rx + 17, ry, label)
         ry -= 16
-    c.setFillColorRGB(0.91, 0.66, 0.22)
-    c.setStrokeColorRGB(0.11, 0.14, 0.19)
+    c.setFillColorRGB(0.04, 0.33, 0.38)
+    c.setStrokeColorRGB(0.04, 0.33, 0.38)
     c.setLineWidth(0.8)
     c.circle(rx + 5.5, ry + 2.5, 3.2, stroke=1, fill=1)
     c.setFillGray(0)
@@ -268,7 +272,7 @@ def _pdf(
     p.lineTo(rx + 5.5, ry - 1.7)
     p.lineTo(rx + 1.3, ry + 2.5)
     p.close()
-    c.setFillColorRGB(0.91, 0.66, 0.22)
+    c.setFillColorRGB(0.04, 0.33, 0.38)
     c.drawPath(p, stroke=1, fill=1)
     c.setFillGray(0)
     c.drawString(rx + 17, ry, "Witness reports an unlit flare")

@@ -3,7 +3,7 @@ import type { SiteNightsFile } from "@/lib/data-types";
 import { LICENCE_NOTICE_SHORT, SYNTHETIC_NOTICE } from "@/lib/generated/licence";
 import { linkable, mapSvg, mapView, placements } from "@/lib/render/map";
 import { svgToPng } from "@/lib/render/png";
-import { timelineHeight, timelineSvg } from "@/lib/render/timeline";
+import { timelineHeight, timelineSize, timelineSvg } from "@/lib/render/timeline";
 
 function fixture(over: Partial<SiteNightsFile> = {}): SiteNightsFile {
   const nights = Array.from({ length: 14 }, (_, i) => {
@@ -35,13 +35,27 @@ describe("timeline picture", () => {
   it("draws witness marks and the run outline", () => {
     const svg = timelineSvg(fixture());
     expect(svg).toContain('stroke="#5e2a8c"');
-    expect(svg).toMatch(/<path d="M[\d. ]+L[\d. ]+L[\d. ]+L[\d. ]+Z" fill="#e8a838"/); // diamond: unlit report
+    expect(svg).toMatch(/<path d="M[\d. ]+L[\d. ]+L[\d. ]+L[\d. ]+Z" fill="#0a5560"/); // diamond: unlit report
   });
   it("rasterises to a small PNG of the requested width and reserves matching page space", async () => {
     const png = await svgToPng(timelineSvg(fixture()), 720);
     expect(png.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
     expect(png.readUInt32BE(16)).toBe(720);
     expect(png.readUInt32BE(20)).toBe(timelineHeight("2025-06-16", "2025-06-29") * 2);
+  });
+});
+
+describe("timeline wide layout", () => {
+  it("is a different shape of the same picture, with the same notice and marks", async () => {
+    const svg = timelineSvg(fixture(), "wide");
+    expect(svg).toContain(SYNTHETIC_NOTICE);
+    expect(svg).toContain("TEST DATA");
+    expect(svg).toContain('fill="#f28c28"'); // detected nights are amber
+    const { w, h } = timelineSize("2025-06-16", "2025-06-29", "wide");
+    expect(h).toBe(34 + 7 * 44 + 34); // seven weekday rows, whatever the number of weeks
+    const png = await svgToPng(svg, w * 2);
+    expect(png.readUInt32BE(16)).toBe(w * 2);
+    expect(png.readUInt32BE(20)).toBe(h * 2);
   });
 });
 

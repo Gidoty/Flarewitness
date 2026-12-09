@@ -13,7 +13,7 @@ const LANGUAGES = [
 export function LanguageSwitcher({ current, label }: { current: string; label: string }) {
   const base = stripLocale(usePathname());
   return (
-    <nav aria-label={label} className="inline-flex items-center rounded-md border border-line-strong bg-surface p-0.5">
+    <nav aria-label={label} className="inline-flex items-center gap-0.5">
       {LANGUAGES.map(({ code, name }) => {
         const active = code === current;
         return (
@@ -24,8 +24,8 @@ export function LanguageSwitcher({ current, label }: { current: string; label: s
             hrefLang={code}
             aria-current={active ? "true" : undefined}
             className={
-              "flex min-h-11 min-w-11 items-center justify-center rounded px-3 text-sm font-semibold no-underline " +
-              (active ? "bg-ink text-surface hover:text-surface" : "text-ink-2 hover:bg-sunken hover:text-ink")
+              "flex min-h-11 min-w-11 items-center justify-center rounded-md px-2.5 text-sm no-underline " +
+              (active ? "bg-action-soft font-semibold text-action" : "text-ink-2 hover:bg-sunken hover:text-ink")
             }
           >
             {name}

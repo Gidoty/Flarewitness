@@ -100,19 +100,32 @@ def main(argv: list[str] | None = None) -> int:
                     quiet_site_last_nights=29,
                     # Site 0: unusual drop. Site 1: drop plus synthetic test witness reports.
                     quiet_sites=(0, 1),
-                    # Site 8 starts 60 nights before the end, so it has no baseline yet.
+                    # Site 8 starts 24 nights before the end, so it has no baseline yet.
                     late_sites=(8,),
+                    late_site_nights=24,
                     site_points=points,
                 )
-                last_month = f"{date(2025, 1, 1) + timedelta(days=demo_nights - 1):%Y-%m}"
+                last_night = date(2025, 1, 1) + timedelta(days=demo_nights - 1)
 
                 def demo_witness(
                     sites: Sequence[CatalogueSite],
-                ) -> dict[str, dict[str, WitnessCounts]]:
+                ) -> dict[str, dict[date, WitnessCounts]]:
                     # SYNTHETIC test reports for the site nearest to demo point 1. Test data only.
                     lat, lon = points[1]
                     nearest = min(sites, key=lambda s: (s.lat - lat) ** 2 + (s.lon - lon) ** 2)
-                    return {nearest.site_id: {last_month: WitnessCounts(5, 4, 3, 1, 2)}}
+
+                    def day(delta: timedelta) -> date:
+                        return last_night - delta
+
+                    return {
+                        nearest.site_id: {
+                            day(timedelta(days=40)): WitnessCounts(1, 0, 1, 0, 0),
+                            day(timedelta(days=12)): WitnessCounts(1, 1, 1, 0, 0),
+                            day(timedelta(days=9)): WitnessCounts(1, 1, 0, 0, 1),
+                            day(timedelta(days=5)): WitnessCounts(1, 1, 1, 1, 1),
+                            day(timedelta(days=2)): WitnessCounts(1, 1, 0, 0, 0),
+                        }
+                    }
 
                 summary = run(
                     demo_dir / "raw",
@@ -133,8 +146,8 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         print(
             f"{summary.files} files, {summary.nights} nights, {summary.sites} sites, "
-            f"{summary.site_months} site-months, {summary.unusual_drop} unusual drops, "
-            f"{summary.corroborated} corroborated. Wrote {summary.out_dir}"
+            f"{summary.unusual_drop} flagged ({summary.corroborated} with witness reports). "
+            f"Wrote {summary.out_dir} (public) and {summary.private_dir} (server only)"
         )
     elif args.command == "log-sql":
         print(log_sql(args.index))

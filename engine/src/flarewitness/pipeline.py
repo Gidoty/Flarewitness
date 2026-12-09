@@ -24,10 +24,10 @@ from flarewitness.gazetteer import (
 from flarewitness.ingest.ezcsv import SOURCE_ID, iter_ezcsv_dir
 from flarewitness.ingest.records import Detection
 from flarewitness.model.coverage import night_status
-from flarewitness.model.monthly import build_months, month_counts
+from flarewitness.model.nightly import assess, timeline
 from flarewitness.model.witness import WitnessCounts
 from flarewitness.params import Parameters
-from flarewitness.publish.export import export_all
+from flarewitness.publish.export import SiteResult, export_all
 from flarewitness.publish.packets import write_packets
 from flarewitness.sites.catalogue import CatalogueSite, build_catalogue, detected_sites_by_night
 
@@ -44,10 +44,10 @@ class RunSummary:
     files: int
     nights: int
     sites: int
-    site_months: int
     unusual_drop: int
     corroborated: int
     out_dir: Path
+    private_dir: Path
 
 
 def _git_sha() -> str | None:
@@ -68,16 +68,16 @@ def run(
     *,
     is_test: bool = False,
     generated_at: datetime | None = None,
-    as_of: date | None = None,
-    witness: Mapping[str, Mapping[str, WitnessCounts]] | None = None,
-    witness_for: Callable[[Sequence[CatalogueSite]], Mapping[str, Mapping[str, WitnessCounts]]]
+    private_dir: Path | None = None,
+    witness: Mapping[str, Mapping[date, WitnessCounts]] | None = None,
+    witness_for: Callable[[Sequence[CatalogueSite]], Mapping[str, Mapping[date, WitnessCounts]]]
     | None = None,
     gazetteer_dir: Path | None = None,
     rerun_command: str = "make data",
 ) -> RunSummary:
     params = params or Parameters()
     generated_at = generated_at or datetime.now(UTC)
-    as_of = as_of or generated_at.date()
+    private_dir = private_dir or out_dir.parent / "private"
     boundaries = Boundaries.load(boundaries_path, params.boundary_tolerance_deg)
 
     detections: dict[date, list[Detection]] = defaultdict(list)
@@ -106,18 +106,21 @@ def run(
         witness = witness_for(sites)
     places, place_sources = _places_for(sites, gazetteer_dir, params)
 
-    # A site has no record before the month it was first detected. Those months are left out of the
-    # counts, so a new flare shows no run of invented zero months and no baseline built from them.
-    series = {
-        s.site_id: build_months(
-            [c for c in month_counts(status[s.site_id]) if c.month >= f"{s.first_night:%Y-%m}"],
-            params,
-            SOURCE_ID,
-            as_of,
-            (witness or {}).get(s.site_id),
+    as_of = max(detections)  # the latest night in the data
+    results: list[SiteResult] = []
+    for site in sites:
+        # Nights before a site's first detection are not part of its record: the flare may not have
+        # existed yet. They show as not observable and never count towards a run or a baseline.
+        record = {d: st for d, st in status[site.site_id].items() if d >= site.first_night}
+        site_witness = (witness or {}).get(site.site_id)
+        results.append(
+            SiteResult(
+                site=site,
+                assessment=assess(record, site_witness, as_of, params),
+                nights=timeline(record, as_of, params),
+                witness=site_witness or {},
+            )
         )
-        for s in sites
-    }
     if is_test:
         source = Source(
             id=SOURCE_ID,
@@ -145,11 +148,12 @@ def run(
         )
     export_all(
         out_dir,
-        sites=sites,
-        series=series,
+        private_dir,
+        results=results,
         sources=[source, *place_sources],
         input_files=inputs,
-        parameters_sha256=params.sha256(),
+        params=params,
+        as_of=as_of,
         generated_at=generated_at,
         is_test=is_test,
         git_sha=_git_sha(),
@@ -157,16 +161,15 @@ def run(
         primary_source_id=SOURCE_ID,
         places=places,
     )
-    write_packets(out_dir, params)
-    all_months = [m for ms in series.values() for m in ms]
+    write_packets(out_dir, private_dir, params)
     return RunSummary(
         files=files,
         nights=len(detections),
         sites=len(sites),
-        site_months=len(all_months),
-        unusual_drop=sum(m.satellite_flag == "unusual_drop" for m in all_months),
-        corroborated=sum(m.corroborated_flag for m in all_months),
+        unusual_drop=sum(r.assessment.status in ("drop", "corroborated") for r in results),
+        corroborated=sum(r.assessment.status == "corroborated" for r in results),
         out_dir=out_dir,
+        private_dir=private_dir,
     )
 
 

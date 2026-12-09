@@ -23,12 +23,13 @@ class Parameters:
     neighbour_detect_share: float = 0.4
     # Place names
     place_max_km: float = 25.0  # a place name is used only if a gazetteer place is this close
-    # Monthly rate and baseline
-    min_file_nights_per_month: int = 20  # months with fewer nights of data are not published
-    min_observable_nights: int = 8
-    baseline_months: int = 12
-    baseline_min_observable_nights: int = 60
-    ci_z: float = 1.96  # 95% Wilson interval
+    # Runs of nights (the only basis for flags). Nothing is averaged over a month.
+    run_min_nights: int = 7  # N: not detected on this many consecutive observable nights
+    baseline_nights: int = 60  # calendar nights before the run that show the site's usual pattern
+    baseline_min_observable: int = 20  # observable nights needed in that window to judge a run
+    baseline_min_detect_share: float = 0.7  # "usually burning": detected on this share of them
+    stale_nights: int = 14  # the latest observable night must be this recent
+    timeline_nights: int = 91  # nights drawn in the timeline: 13 weeks ending on the latest night
     # Witness rules (counts come from the database, not from this package)
     corroboration_min_unlit_reports: int = 2
     public_min_cell: int = 3

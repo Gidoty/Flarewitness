@@ -7,7 +7,7 @@ import pytest
 from pydantic import ValidationError
 
 from flarewitness import policy
-from flarewitness.contract import Envelope, SiteSeriesFile
+from flarewitness.contract import Envelope, SiteNightsFile
 from flarewitness.policy import volume_publishable
 
 TODAY = date(2026, 12, 8)
@@ -55,76 +55,58 @@ def test_volume_rule_when_enabled(year: int, published: frozenset[int], expected
     )
 
 
-def _month(**over: Any) -> dict[str, Any]:
+def _nights_file(**over: Any) -> SiteNightsFile:
     base: dict[str, Any] = {
-        "month": "2026-11",
-        "source_id": "eog_viirs_nightfire_ezcsv",
-        "nights_detected": 10,
-        "nights_observable_est": 20,
-        "rate": 0.5,
-        "rate_lo": 0.3,
-        "rate_hi": 0.7,
-        "baseline_rate": None,
-        "baseline_lo": None,
-        "baseline_hi": None,
-        "heat_estimate_mcm": None,
+        "schema_version": "2",
+        "model_version": "t",
+        "generated_at": datetime(2026, 12, 8, tzinfo=UTC),
+        "is_test_data": False,
+        "licence_notice": policy.LICENCE_NOTICE,
+        "as_of": "2026-11-30",
+        "site_id": "fw-demo",
+        "status": "normal",
+        "run_nights": 0,
+        "run_since": None,
+        "window_start": "2026-11-30",
+        "nights": [{"night": "2026-11-30", "state": "detected"}],
+        "witness": [],
         "operator_reported_mcm": None,
         "operator_source_id": None,
-        "ratio": None,
         "discrepancy_level": "no_operator_figure",
-        "satellite_flag": "none",
-        "witness": "fewer_than_3",
-        "corroborated_flag": False,
-        "confidence": "medium",
-        "caveats": [],
     }
-    return base | over
+    return SiteNightsFile.model_validate(base | over)
 
 
-def _series(*months: dict[str, Any]) -> SiteSeriesFile:
-    return SiteSeriesFile.model_validate(
-        {
-            "schema_version": "1",
-            "model_version": "t",
-            "as_of_month": "2026-11",
-            "generated_at": datetime(2026, 12, 8, tzinfo=UTC),
-            "is_test_data": False,
-            "licence_notice": policy.LICENCE_NOTICE,
-            "site_id": "fw-demo",
-            "months": list(months),
-        }
-    )
+def test_detection_only_file_is_publishable() -> None:
+    assert _nights_file().discrepancy_level == "no_operator_figure"
 
 
-def test_detection_only_month_is_publishable() -> None:
-    assert _series(_month()).months[0].discrepancy_level == "no_operator_figure"
-
-
-def test_volume_in_current_year_is_rejected() -> None:
+def test_volume_based_discrepancy_in_a_blocked_year_is_rejected() -> None:
     with pytest.raises(ValidationError, match="not publishable"):
-        _series(_month(heat_estimate_mcm={"lo": 1, "mid": 2, "hi": 3}))
-
-
-def test_volume_based_discrepancy_in_previous_year_is_rejected() -> None:
-    with pytest.raises(ValidationError, match="not publishable"):
-        _series(_month(month="2025-06", discrepancy_level="satellite_above_small"))
+        _nights_file(discrepancy_level="satellite_above_small")
 
 
 def test_wrong_notice_is_rejected() -> None:
     with pytest.raises(ValidationError):
-        SiteSeriesFile.model_validate(
-            _series(_month()).model_dump() | {"licence_notice": "Data from EOG."}
-        )
+        _nights_file(licence_notice="Data from EOG.")
 
 
-def test_no_field_finer_than_a_month() -> None:
+def test_files_are_marked_server_only() -> None:
+    assert _nights_file().visibility == "server_only"
     with pytest.raises(ValidationError):
-        _series(_month(month="2026-11-03"))
+        _nights_file(visibility="public")
 
 
 def test_operator_figure_with_blocked_year_is_withheld_not_compared() -> None:
-    from flarewitness.model.monthly import discrepancy_level
+    from flarewitness.model.discrepancy import discrepancy_level
 
-    assert discrepancy_level("2026-11", None, TODAY) == "no_operator_figure"
-    assert discrepancy_level("2026-11", 12.0, TODAY) == "comparison_withheld"
-    assert discrepancy_level("2025-06", 12.0, TODAY) == "comparison_withheld"
+    assert discrepancy_level(2026, None, TODAY) == "no_operator_figure"
+    assert discrepancy_level(2026, 12.0, TODAY) == "comparison_withheld"
+    assert discrepancy_level(2025, 12.0, TODAY) == "comparison_withheld"
+
+
+def test_monthly_aggregation_is_not_allowed_and_keys_are_detected() -> None:
+    assert policy.MONTHLY_AGGREGATION_ALLOWED is False
+    assert date(2026, 12, 9) == policy.EOG_REPLY_DATE
+    assert policy.vnf_keys_in({"sites": [{"site_id": "x", "lat": 1.0}]}) == []
+    assert policy.vnf_keys_in({"a": [{"months": []}], "rate": 1}) == ["a[0].months", "rate"]

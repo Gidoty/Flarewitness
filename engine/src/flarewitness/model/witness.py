@@ -35,14 +35,3 @@ def public_summary(
         black_smoke=counts.black_smoke,
         loud=counts.loud,
     )
-
-
-def is_corroborated(satellite_flag: str, counts: WitnessCounts | None, params: Parameters) -> bool:
-    """An unusual drop plus enough reports of an unlit flare. This rule uses the raw count
-    internally, even when the public cell is hidden. Reports cannot yet be proven independent:
-    the rate limit and cohort codes reduce, but do not remove, repeat submissions."""
-    return (
-        satellite_flag == "unusual_drop"
-        and counts is not None
-        and counts.unlit >= params.corroboration_min_unlit_reports
-    )

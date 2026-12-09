@@ -48,7 +48,6 @@ def test_real_data_cannot_carry_the_synthetic_notice_and_the_reverse() -> None:
         "schema_version": "1",
         "model_version": "t",
         "generated_at": datetime(2026, 12, 8, tzinfo=UTC),
-        "as_of_month": "2025-06",
         "sources": [],
     }
     SourcesFile(**base, is_test_data=False, licence_notice=LICENCE_NOTICE)

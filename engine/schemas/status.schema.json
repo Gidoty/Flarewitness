@@ -1,0 +1,109 @@
+{
+  "$defs": {
+    "SiteStatusEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "run_nights": {
+          "description": "Consecutive observable nights not detected.",
+          "minimum": 0,
+          "title": "Run Nights",
+          "type": "integer"
+        },
+        "run_since": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Run Since"
+        },
+        "site_id": {
+          "title": "Site Id",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "normal",
+            "drop",
+            "corroborated",
+            "none"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "site_id",
+        "status",
+        "run_nights",
+        "run_since"
+      ],
+      "title": "SiteStatusEntry",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "as_of": {
+      "description": "The latest night in the data.",
+      "format": "date",
+      "title": "As Of",
+      "type": "string"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "title": "Generated At",
+      "type": "string"
+    },
+    "is_test_data": {
+      "description": "True for any output built from synthetic input.",
+      "title": "Is Test Data",
+      "type": "boolean"
+    },
+    "licence_notice": {
+      "description": "Exact notice required by the VNF Academic Licence on every product made from real VNF data. Synthetic output carries the synthetic notice instead, never the licence notice.",
+      "enum": [
+        "This product was made utilizing VIIRS Nightfire (VNF) nightly data produced by the Earth Observation Group, Payne Institute for Public Policy, Colorado School of Mines.",
+        "Synthetic test data. Not derived from satellite observations."
+      ],
+      "title": "Licence Notice",
+      "type": "string"
+    },
+    "model_version": {
+      "title": "Model Version",
+      "type": "string"
+    },
+    "schema_version": {
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "sites": {
+      "items": {
+        "$ref": "#/$defs/SiteStatusEntry"
+      },
+      "title": "Sites",
+      "type": "array"
+    },
+    "visibility": {
+      "const": "server_only",
+      "default": "server_only",
+      "title": "Visibility",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "model_version",
+    "generated_at",
+    "is_test_data",
+    "licence_notice",
+    "as_of",
+    "sites"
+  ],
+  "title": "StatusFile",
+  "type": "object"
+}

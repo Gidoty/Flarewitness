@@ -1,7 +1,7 @@
 """Publication policy: the conditions of the VIIRS Nightfire Academic Licence (26 January 2026).
 
 This module is the single place where those rules live. Exporters call it; nothing else
-decides what may be published. See CLAUDE.md (Amendment 2) and docs/DATA_SOURCES.md.
+decides what may be published. See CLAUDE.md (Amendments 2 and 3) and docs/DATA_SOURCES.md.
 """
 
 from __future__ import annotations
@@ -23,8 +23,54 @@ def notice_for(is_test: bool) -> str:
     return SYNTHETIC_NOTICE if is_test else LICENCE_NOTICE
 
 
-# Rule 2: nothing finer than a month is ever published.
-PUBLISHED_RESOLUTION: Final = "month"
+# EOG's written reply of 9 December 2026 replaced the earlier "monthly only" reading of the licence:
+# "Monthly aggregation is not allowed. Nightly data is okay to publish but in a non-downloadable
+# format." So no monthly (or any other) aggregate of VNF values may be published, and nightly values
+# may be shown only as images rendered on the server.
+EOG_REPLY_DATE: Final = date(2026, 12, 9)
+MONTHLY_AGGREGATION_ALLOWED: Final = False
+
+# Keys that carry VNF-derived values. They may appear only in the private data tree that the web
+# server reads, never in a file under the public data directory or in a packet's data files.
+VNF_DERIVED_KEYS: Final = frozenset(
+    {
+        "nights",
+        "night_states",
+        "run_nights",
+        "run_since",
+        "detected",
+        "nights_detected",
+        "nights_observable_est",
+        "rate",
+        "rate_lo",
+        "rate_hi",
+        "satellite_flag",
+        "corroborated_flag",
+        "status",
+        "months",
+        "first_detected_month",
+        "last_detected_month",
+        "as_of",
+        "as_of_month",
+        "heat_estimate_mcm",
+    }
+)
+
+
+def vnf_keys_in(data: object, path: str = "") -> list[str]:
+    """Paths of every VNF-derived key found anywhere in ``data`` (parsed JSON)."""
+    found: list[str] = []
+    if isinstance(data, dict):
+        for key, value in data.items():
+            here = f"{path}.{key}" if path else str(key)
+            if key in VNF_DERIVED_KEYS:
+                found.append(here)
+            found.extend(vnf_keys_in(value, here))
+    elif isinstance(data, list):
+        for i, value in enumerate(data):
+            found.extend(vnf_keys_in(value, f"{path}[{i}]"))
+    return found
+
 
 # Rule 1: public volume output is off by default. Turning it on is a code change that needs review.
 PUBLISH_VOLUME: Final = False

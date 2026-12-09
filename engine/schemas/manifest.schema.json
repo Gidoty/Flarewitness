@@ -23,11 +23,6 @@
   },
   "additionalProperties": false,
   "properties": {
-    "as_of_month": {
-      "pattern": "^\\d{4}-\\d{2}$",
-      "title": "As Of Month",
-      "type": "string"
-    },
     "generated_at": {
       "format": "date-time",
       "title": "Generated At",
@@ -86,7 +81,6 @@
     "schema_version",
     "model_version",
     "generated_at",
-    "as_of_month",
     "is_test_data",
     "licence_notice",
     "git_sha",

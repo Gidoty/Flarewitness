@@ -1,0 +1,219 @@
+{
+  "$defs": {
+    "NightEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "night": {
+          "format": "date",
+          "title": "Night",
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "detected",
+            "not_detected",
+            "not_observable"
+          ],
+          "title": "State",
+          "type": "string"
+        }
+      },
+      "required": [
+        "night",
+        "state"
+      ],
+      "title": "NightEntry",
+      "type": "object"
+    },
+    "WitnessNight": {
+      "additionalProperties": false,
+      "description": "Accepted witness reports on one night. Present only when the site has at least 3 reports in\nthe window, so a lone report is never shown.",
+      "properties": {
+        "black_smoke": {
+          "title": "Black Smoke",
+          "type": "integer"
+        },
+        "loud": {
+          "title": "Loud",
+          "type": "integer"
+        },
+        "night": {
+          "format": "date",
+          "title": "Night",
+          "type": "string"
+        },
+        "reports": {
+          "minimum": 1,
+          "title": "Reports",
+          "type": "integer"
+        },
+        "smell": {
+          "title": "Smell",
+          "type": "integer"
+        },
+        "unlit": {
+          "title": "Unlit",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "night",
+        "reports",
+        "unlit",
+        "smell",
+        "black_smoke",
+        "loud"
+      ],
+      "title": "WitnessNight",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "as_of": {
+      "description": "The latest night in the data.",
+      "format": "date",
+      "title": "As Of",
+      "type": "string"
+    },
+    "discrepancy_level": {
+      "enum": [
+        "no_operator_figure",
+        "comparison_withheld",
+        "insufficient_data",
+        "consistent",
+        "satellite_above_small",
+        "satellite_above_moderate",
+        "satellite_above_large",
+        "satellite_below"
+      ],
+      "title": "Discrepancy Level",
+      "type": "string"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "title": "Generated At",
+      "type": "string"
+    },
+    "is_test_data": {
+      "description": "True for any output built from synthetic input.",
+      "title": "Is Test Data",
+      "type": "boolean"
+    },
+    "licence_notice": {
+      "description": "Exact notice required by the VNF Academic Licence on every product made from real VNF data. Synthetic output carries the synthetic notice instead, never the licence notice.",
+      "enum": [
+        "This product was made utilizing VIIRS Nightfire (VNF) nightly data produced by the Earth Observation Group, Payne Institute for Public Policy, Colorado School of Mines.",
+        "Synthetic test data. Not derived from satellite observations."
+      ],
+      "title": "Licence Notice",
+      "type": "string"
+    },
+    "model_version": {
+      "title": "Model Version",
+      "type": "string"
+    },
+    "nights": {
+      "items": {
+        "$ref": "#/$defs/NightEntry"
+      },
+      "title": "Nights",
+      "type": "array"
+    },
+    "operator_reported_mcm": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Operator Reported Mcm"
+    },
+    "operator_source_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Operator Source Id"
+    },
+    "run_nights": {
+      "minimum": 0,
+      "title": "Run Nights",
+      "type": "integer"
+    },
+    "run_since": {
+      "anyOf": [
+        {
+          "format": "date",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Run Since"
+    },
+    "schema_version": {
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "site_id": {
+      "title": "Site Id",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "normal",
+        "drop",
+        "corroborated",
+        "none"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "visibility": {
+      "const": "server_only",
+      "default": "server_only",
+      "title": "Visibility",
+      "type": "string"
+    },
+    "window_start": {
+      "format": "date",
+      "title": "Window Start",
+      "type": "string"
+    },
+    "witness": {
+      "items": {
+        "$ref": "#/$defs/WitnessNight"
+      },
+      "title": "Witness",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "model_version",
+    "generated_at",
+    "is_test_data",
+    "licence_notice",
+    "as_of",
+    "site_id",
+    "status",
+    "run_nights",
+    "run_since",
+    "window_start",
+    "nights",
+    "witness",
+    "operator_reported_mcm",
+    "operator_source_id",
+    "discrepancy_level"
+  ],
+  "title": "SiteNightsFile",
+  "type": "object"
+}

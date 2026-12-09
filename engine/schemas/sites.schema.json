@@ -14,14 +14,6 @@
           ],
           "title": "Facility Name"
         },
-        "first_detected_month": {
-          "title": "First Detected Month",
-          "type": "string"
-        },
-        "last_detected_month": {
-          "title": "Last Detected Month",
-          "type": "string"
-        },
         "lat": {
           "title": "Lat",
           "type": "number"
@@ -115,8 +107,6 @@
         "operator_name",
         "facility_name",
         "official_source_id",
-        "first_detected_month",
-        "last_detected_month",
         "primary_source_id"
       ],
       "title": "Site",
@@ -125,11 +115,6 @@
   },
   "additionalProperties": false,
   "properties": {
-    "as_of_month": {
-      "pattern": "^\\d{4}-\\d{2}$",
-      "title": "As Of Month",
-      "type": "string"
-    },
     "generated_at": {
       "format": "date-time",
       "title": "Generated At",
@@ -169,7 +154,6 @@
     "schema_version",
     "model_version",
     "generated_at",
-    "as_of_month",
     "is_test_data",
     "licence_notice",
     "sites"

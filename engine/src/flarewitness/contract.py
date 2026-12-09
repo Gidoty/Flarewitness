@@ -7,7 +7,7 @@ Every published file validates against one of these models before it is written.
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -24,10 +24,9 @@ DiscrepancyLevel = Literal[
     "satellite_above_large",
     "satellite_below",
 ]
-SatelliteFlag = Literal["none", "unusual_drop", "insufficient_data"]
-Confidence = Literal["low", "medium", "high"]
+NightState = Literal["detected", "not_detected", "not_observable"]
+SiteStatus = Literal["normal", "drop", "corroborated", "none"]
 DetailLevel = Literal["standard", "lower"]
-Caveat = Literal["cloud_uncertain", "short_record", "fallback_source", "few_observable_nights"]
 
 
 class _Model(BaseModel):
@@ -38,7 +37,6 @@ class Envelope(_Model):
     schema_version: str
     model_version: str
     generated_at: datetime
-    as_of_month: str = Field(pattern=r"^\d{4}-\d{2}$")
     is_test_data: bool = Field(description="True for any output built from synthetic input.")
     licence_notice: Literal[
         "This product was made utilizing VIIRS Nightfire (VNF) nightly data produced by the "
@@ -95,19 +93,11 @@ class Site(_Model):
     )
     facility_name: str | None
     official_source_id: str | None
-    first_detected_month: str
-    last_detected_month: str
     primary_source_id: str
 
 
 class SitesFile(Envelope):
     sites: list[Site]
-
-
-class Interval(_Model):
-    lo: float
-    mid: float
-    hi: float
 
 
 class WitnessSummary(_Model):
@@ -118,50 +108,60 @@ class WitnessSummary(_Model):
     loud: int
 
 
-class SiteMonth(_Model):
-    month: str = Field(pattern=r"^\d{4}-\d{2}$")
-    source_id: str
-    nights_detected: int = Field(ge=0)
-    nights_observable_est: int = Field(ge=0)
-    rate: float = Field(ge=0, le=1)
-    rate_lo: float = Field(ge=0, le=1)
-    rate_hi: float = Field(ge=0, le=1)
-    baseline_rate: float | None
-    baseline_lo: float | None
-    baseline_hi: float | None
-    heat_estimate_mcm: Interval | None = Field(
-        description="Flared gas volume. Null unless policy.volume_publishable() allows this year."
-    )
+class WitnessNight(_Model):
+    """Accepted witness reports on one night. Present only when the site has at least 3 reports in
+    the window, so a lone report is never shown."""
+
+    night: date
+    reports: int = Field(ge=1)
+    unlit: int
+    smell: int
+    black_smoke: int
+    loud: int
+
+
+class NightEntry(_Model):
+    night: date
+    state: NightState
+
+
+class PrivateEnvelope(Envelope):
+    """VNF-derived files. Only the web server reads them; a browser never gets them as data."""
+
+    as_of: date = Field(description="The latest night in the data.")
+    visibility: Literal["server_only"] = "server_only"
+
+
+class SiteStatusEntry(_Model):
+    site_id: str
+    status: SiteStatus
+    run_nights: int = Field(ge=0, description="Consecutive observable nights not detected.")
+    run_since: date | None
+
+
+class StatusFile(PrivateEnvelope):
+    sites: list[SiteStatusEntry]
+
+
+class SiteNightsFile(PrivateEnvelope):
+    site_id: str
+    status: SiteStatus
+    run_nights: int = Field(ge=0)
+    run_since: date | None
+    window_start: date
+    nights: list[NightEntry]
+    witness: list[WitnessNight]
     operator_reported_mcm: float | None
     operator_source_id: str | None
-    ratio: Interval | None
     discrepancy_level: DiscrepancyLevel
-    satellite_flag: SatelliteFlag
-    witness: WitnessSummary | Literal["fewer_than_3"]
-    corroborated_flag: bool
-    confidence: Confidence
-    caveats: list[Caveat]
-
-
-class SiteSeriesFile(Envelope):
-    site_id: str
-    months: list[SiteMonth]
 
     @model_validator(mode="after")
-    def _licence_rules(self) -> SiteSeriesFile:
-        """Volume-based fields may appear only for years the licence allows (rule 1)."""
-        as_of = self.generated_at.date()
-        for month in self.months:
-            volume_based = (
-                month.heat_estimate_mcm is not None
-                or month.ratio is not None
-                or month.discrepancy_level in VOLUME_BASED_LEVELS
-            )
-            if volume_based and not volume_publishable(int(month.month[:4]), as_of=as_of):
-                raise ValueError(
-                    f"{month.month}: volume-based fields are not publishable for this year "
-                    "under the VNF Academic Licence"
-                )
+    def _licence_rules(self) -> SiteNightsFile:
+        """Volume-based levels may appear only for years the licence allows (rule 1)."""
+        if self.discrepancy_level in VOLUME_BASED_LEVELS and not volume_publishable(
+            self.as_of.year, as_of=self.generated_at.date()
+        ):
+            raise ValueError("volume-based fields are not publishable for this year")
         return self
 
 
@@ -175,6 +175,7 @@ class Manifest(Envelope):
 SCHEMA_MODELS: dict[str, type[_Model]] = {
     "sources": SourcesFile,
     "sites": SitesFile,
-    "site-series": SiteSeriesFile,
+    "status": StatusFile,
+    "site-nights": SiteNightsFile,
     "manifest": Manifest,
 }

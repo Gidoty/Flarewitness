@@ -1,83 +1,89 @@
 from __future__ import annotations
 
 import json
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 import pytest
 
 from flarewitness.cli import BOUNDARIES
-from flarewitness.contract import SiteSeriesFile, SitesFile
+from flarewitness.contract import SiteNightsFile, SitesFile, StatusFile
 from flarewitness.model.witness import WitnessCounts
 from flarewitness.pipeline import PipelineError, run
-from flarewitness.policy import SYNTHETIC_NOTICE
+from flarewitness.policy import SYNTHETIC_NOTICE, vnf_keys_in
+from flarewitness.publish.export import ExportError
 from flarewitness.synthetic import generate_synthetic_ezcsv
 
 FIXED = datetime(2026, 12, 8, 12, 0, tzinfo=UTC)
+LAST = date(2025, 6, 29)  # 180 nights from 2025-01-01
 
 
 def _run(raw: Path, out: Path, **kw: object) -> object:
     return run(raw, out, BOUNDARIES, is_test=True, generated_at=FIXED, **kw)  # type: ignore[arg-type]
 
 
-def test_pipeline_writes_valid_monthly_files(raw_dir: Path, tmp_path: Path) -> None:
+def _status(out: Path) -> StatusFile:
+    return StatusFile.model_validate_json((out.parent / "private" / "status.json").read_text())
+
+
+def test_pipeline_writes_public_catalogue_and_private_nights(raw_dir: Path, tmp_path: Path) -> None:
     out = tmp_path / "demo" / "published"
     summary = _run(raw_dir, out)
     assert summary.sites == 12  # type: ignore[attr-defined]
     sites = SitesFile.model_validate_json((out / "sites.json").read_text())
     assert sites.is_test_data and sites.licence_notice == SYNTHETIC_NOTICE
-    assert sites.as_of_month == "2025-06"
+    private = out.parent / "private"
     for s in sites.sites:
-        series = SiteSeriesFile.model_validate_json(
-            (out / "sites" / f"{s.site_id}.json").read_text()
+        f = SiteNightsFile.model_validate_json(
+            (private / "sites" / f"{s.site_id}.json").read_text()
         )
-        assert [m.month for m in series.months] == [f"2025-0{i}" for i in range(1, 7)]
-        assert all(m.heat_estimate_mcm is None and m.ratio is None for m in series.months)
-        assert all(m.discrepancy_level == "no_operator_figure" for m in series.months)
+        assert f.as_of == LAST and len(f.nights) == 91
+        assert [n.night for n in f.nights] == sorted(n.night for n in f.nights)
+        assert f.visibility == "server_only"
 
 
-def test_outputs_contain_nothing_finer_than_a_month(raw_dir: Path, tmp_path: Path) -> None:
+def test_public_tree_has_no_vnf_derived_keys_and_no_monthly_files(
+    raw_dir: Path, tmp_path: Path
+) -> None:
     out = tmp_path / "demo" / "published"
     _run(raw_dir, out)
-    text = "".join(p.read_text() for p in out.rglob("*.json"))
-    assert "2025-01-01" not in text and "T00:" not in text.replace("generated_at", "")
-    for name in ("Temp_BB", "Lat_GMTCO", "Date_Mscan"):
-        assert name not in text
+    assert not (out / "sites").exists()
+    for path in out.rglob("*.json"):
+        assert vnf_keys_in(json.loads(path.read_text())) == [], path.name
+    text = (out / "sites.json").read_text()
+    assert "first_detected_month" not in text and "as_of" not in text
 
 
-def test_quiet_site_is_flagged_and_steady_sites_are_not(raw_dir: Path, tmp_path: Path) -> None:
+def test_quiet_site_is_flagged_by_a_run_and_steady_sites_are_not(
+    raw_dir: Path, tmp_path: Path
+) -> None:
     out = tmp_path / "demo" / "published"
     summary = _run(raw_dir, out)
-    flagged = [
-        (p.stem, m.month)
-        for p in (out / "sites").glob("*.json")
-        for m in SiteSeriesFile.model_validate_json(p.read_text()).months
-        if m.satellite_flag == "unusual_drop"
-    ]
+    flagged = [e for e in _status(out).sites if e.status == "drop"]
     assert summary.unusual_drop == len(flagged) == 1  # type: ignore[attr-defined]
-    assert flagged[0][1] == "2025-06"
+    assert flagged[0].run_nights >= 7 and flagged[0].run_since is not None
+    assert all(e.run_nights < 7 for e in _status(out).sites if e.status == "normal")
 
 
-def test_cloudy_nights_do_not_lower_the_rate(raw_dir: Path, tmp_path: Path) -> None:
+def test_cloudy_nights_are_not_counted_as_misses(raw_dir: Path, tmp_path: Path) -> None:
     out = tmp_path / "demo" / "published"
     _run(raw_dir, out)
-    jan = [
-        SiteSeriesFile.model_validate_json(p.read_text()).months[0]
-        for p in (out / "sites").glob("*.json")
-    ]
-    # 30% of nights are cloudy and carry no detections. Counting them as misses would give a mean
-    # rate near 0.65. With the coverage proxy it is near the true 0.92. Single sites vary by chance.
-    mean = sum(m.rate for m in jan) / len(jan)
-    assert mean > 0.85
-    assert all(m.nights_observable_est < 28 for m in jan)
+    steady = next(e.site_id for e in _status(out).sites if e.status == "normal")
+    f = SiteNightsFile.model_validate_json(
+        (out.parent / "private" / "sites" / f"{steady}.json").read_text()
+    )
+    states = [n.state for n in f.nights]
+    # About 30% of nights are cloudy. They must show as not observable, not as misses.
+    assert states.count("not_observable") > states.count("not_detected")
 
 
 def test_run_is_reproducible(raw_dir: Path, tmp_path: Path) -> None:
-    a, b = tmp_path / "demo" / "a", tmp_path / "demo" / "b"
+    a, b = tmp_path / "demo" / "a" / "published", tmp_path / "demo" / "b" / "published"
     _run(raw_dir, a)
     _run(raw_dir, b)
-    for p in a.rglob("*.json"):
-        assert p.read_bytes() == (b / p.relative_to(a)).read_bytes()
+    for root in ("published", "private"):
+        for p in (a.parent / root).rglob("*.*"):
+            assert p.read_bytes() == (b.parent / root / p.relative_to(a.parent / root)).read_bytes()
 
 
 def test_manifest_records_inputs_and_parameters(raw_dir: Path, tmp_path: Path) -> None:
@@ -88,32 +94,45 @@ def test_manifest_records_inputs_and_parameters(raw_dir: Path, tmp_path: Path) -
     assert len(manifest["parameters_sha256"]) == 64
 
 
-def test_witness_reports_corroborate_the_drop(raw_dir: Path, tmp_path: Path) -> None:
-    probe = tmp_path / "demo" / "probe"
+def test_witness_reports_corroborate_the_run(raw_dir: Path, tmp_path: Path) -> None:
+    probe = tmp_path / "demo" / "probe" / "published"
     _run(raw_dir, probe)
-    quiet = next(
-        p.stem
-        for p in (probe / "sites").glob("*.json")
-        if any(
-            m.satellite_flag == "unusual_drop"
-            for m in SiteSeriesFile.model_validate_json(p.read_text()).months
-        )
-    )
-    out = tmp_path / "demo" / "published"
-    summary = _run(raw_dir, out, witness={quiet: {"2025-06": WitnessCounts(2, 2, 1, 0, 0)}})
+    quiet = next(e.site_id for e in _status(probe).sites if e.status == "drop")
+    reports = {
+        LAST - timedelta(days=3): WitnessCounts(1, 1, 1, 0, 0),
+        LAST - timedelta(days=2): WitnessCounts(1, 1, 0, 0, 0),
+        LAST - timedelta(days=1): WitnessCounts(1, 0, 0, 0, 1),
+    }
+    out = tmp_path / "demo" / "run2" / "published"
+    summary = _run(raw_dir, out, witness={quiet: reports})
     assert summary.corroborated == 1  # type: ignore[attr-defined]
-    june = SiteSeriesFile.model_validate_json((out / "sites" / f"{quiet}.json").read_text()).months[
-        -1
-    ]
-    assert june.corroborated_flag is True
-    assert june.witness == "fewer_than_3"  # two reports are used internally but never shown
+    f = SiteNightsFile.model_validate_json(
+        (out.parent / "private" / "sites" / f"{quiet}.json").read_text()
+    )
+    assert f.status == "corroborated" and len(f.witness) == 3
+
+
+def test_a_lone_witness_report_is_never_shown(raw_dir: Path, tmp_path: Path) -> None:
+    probe = tmp_path / "demo" / "probe" / "published"
+    _run(raw_dir, probe)
+    site = _status(probe).sites[0].site_id
+    out = tmp_path / "demo" / "run2" / "published"
+    _run(raw_dir, out, witness={site: {LAST: WitnessCounts(2, 2, 0, 0, 0)}})
+    f = SiteNightsFile.model_validate_json(
+        (out.parent / "private" / "sites" / f"{site}.json").read_text()
+    )
+    assert f.witness == []  # 2 reports in the window is under the cell of 3
 
 
 def test_test_data_cannot_go_to_a_published_directory(raw_dir: Path, tmp_path: Path) -> None:
-    from flarewitness.publish.export import ExportError
-
     with pytest.raises(ExportError, match="published"):
         _run(raw_dir, tmp_path / "published")
+
+
+def test_private_tree_cannot_sit_inside_the_public_one(raw_dir: Path, tmp_path: Path) -> None:
+    out = tmp_path / "demo" / "published"
+    with pytest.raises(ExportError, match="separate"):
+        _run(raw_dir, out, private_dir=out / "private")
 
 
 def test_empty_input_gives_a_clear_error(tmp_path: Path) -> None:
@@ -122,15 +141,18 @@ def test_empty_input_gives_a_clear_error(tmp_path: Path) -> None:
         run(tmp_path / "raw", tmp_path / "demo" / "out", BOUNDARIES, is_test=True)
 
 
-def test_months_before_a_sites_first_detection_are_not_published(tmp_path: Path) -> None:
+def test_a_new_site_without_history_is_not_enough_data(
+    tmp_path: Path, points: list[tuple[float, float]]
+) -> None:
     raw = tmp_path / "raw"
     generate_synthetic_ezcsv(
-        raw, nights=120, late_sites=(1,), late_site_nights=40, n_sites=4, seed=3
+        raw, nights=180, late_sites=(8,), late_site_nights=24, site_points=points
     )
     run(raw, tmp_path / "demo" / "published", BOUNDARIES, is_test=True)
-    sites = json.loads((tmp_path / "demo" / "published" / "sites.json").read_text())["sites"]
-    for site in sites:
-        series = json.loads(
-            (tmp_path / "demo" / "published" / "sites" / f"{site['site_id']}.json").read_text()
-        )
-        assert min(m["month"] for m in series["months"]) >= site["first_detected_month"]
+    statuses = [
+        e.status
+        for e in StatusFile.model_validate_json(
+            (tmp_path / "demo" / "private" / "status.json").read_text()
+        ).sites
+    ]
+    assert statuses.count("none") == 1

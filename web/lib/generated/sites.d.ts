@@ -1,6 +1,5 @@
 /* Generated from engine/schemas. Do not edit. Run `make schema`. */
 
-export type AsOfMonth = string;
 export type GeneratedAt = string;
 /**
  * True for any output built from synthetic input.
@@ -15,8 +14,6 @@ export type LicenceNotice =
 export type ModelVersion = string;
 export type SchemaVersion = string;
 export type FacilityName = string | null;
-export type FirstDetectedMonth = string;
-export type LastDetectedMonth = string;
 export type Lat = number;
 export type Lon = number;
 export type NearestPlace = string | null;
@@ -36,7 +33,6 @@ export type State = "Rivers" | "Bayelsa";
 export type Sites = Site[];
 
 export interface SitesFile {
-  as_of_month: AsOfMonth;
   generated_at: GeneratedAt;
   is_test_data: IsTestData;
   licence_notice: LicenceNotice;
@@ -46,8 +42,6 @@ export interface SitesFile {
 }
 export interface Site {
   facility_name: FacilityName;
-  first_detected_month: FirstDetectedMonth;
-  last_detected_month: LastDetectedMonth;
   lat: Lat;
   lon: Lon;
   nearest_place: NearestPlace;

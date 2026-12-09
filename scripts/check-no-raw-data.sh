@@ -22,5 +22,18 @@ if [ -n "$hits" ]; then
   echo "ERROR: files that look like raw Nightfire records:"; echo "$hits"; fail=1
 fi
 
+# 3. The server-only data tree may be committed only while it is synthetic test data. Real nightly
+#    VNF values must never sit in the public repository (EOG reply, 9 December 2026).
+real=$(git ls-files 'web/server-data/**' | while read -r f; do
+    grep -q '"is_test_data":false' "$f" && echo "$f"; done || true)
+if [ -n "$real" ]; then
+  echo "ERROR: tracked server-only files that are not test data:"; echo "$real"; fail=1
+fi
+# 4. Nothing under web/public may carry VNF-derived keys or per-month site files.
+bad=$(git ls-files 'web/public/data/sites/**' 'web/public/data/boundaries.json' || true)
+if [ -n "$bad" ]; then
+  echo "ERROR: monthly or raw-derived files under web/public/data:"; echo "$bad"; fail=1
+fi
+
 [ "$fail" -eq 0 ] && echo "raw-data guard: ok"
 exit "$fail"

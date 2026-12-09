@@ -55,10 +55,23 @@ def build_outline(geojson_path: Path) -> dict[str, Any]:
             pts = [project(x, y) for x, y in ring]
             path += "M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in pts) + "Z"
         label = project(geom.representative_point().x, geom.representative_point().y)
+        x0, y0 = project(geom.bounds[0], geom.bounds[3])
+        x1, y1 = project(geom.bounds[2], geom.bounds[1])
         states.append(
-            {"name": name, "d": path, "label": {"x": round(label[0], 1), "y": round(label[1], 1)}}
+            {
+                "name": name,
+                "d": path,
+                "label": {"x": round(label[0], 1), "y": round(label[1], 1)},
+                "bbox": [round(x0, 1), round(y0, 1), round(x1, 1), round(y1, 1)],
+            }
         )
-    return {"width": VIEW_WIDTH, "height": round(height, 1), "states": states}
+    return {
+        "width": VIEW_WIDTH,
+        "height": round(height, 1),
+        # Lets the server place a site on the same drawing: x = (lon - minLon) * kx * scale
+        "projection": {"minLon": min_lon, "maxLat": max_lat, "kx": kx, "scale": scale},
+        "states": states,
+    }
 
 
 def write_outline_ts(geojson_path: Path, out_path: Path) -> None:

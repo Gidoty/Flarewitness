@@ -1,4 +1,3 @@
-import type { Site, SiteMonth } from "@/lib/generated/sites-and-series";
-
-export type { Site, SiteMonth };
-export type SiteSeries = { site: Site; months: SiteMonth[]; asOf: string; isTestData: boolean; modelVersion: string };
+export type { Site, SitesFile } from "@/lib/generated/sites";
+export type { SiteNightsFile, NightEntry, WitnessNight } from "@/lib/generated/site-nights";
+export type { StatusFile, SiteStatusEntry } from "@/lib/generated/status";

@@ -1,6 +1,5 @@
 /* Generated from engine/schemas. Do not edit. Run `make schema`. */
 
-export type AsOfMonth = string;
 export type GeneratedAt = string;
 export type GitSha = string | null;
 export type Name = string;
@@ -22,7 +21,6 @@ export type RerunCommand = string;
 export type SchemaVersion = string;
 
 export interface Manifest {
-  as_of_month: AsOfMonth;
   generated_at: GeneratedAt;
   git_sha: GitSha;
   input_files: InputFiles;

@@ -21,4 +21,3 @@ web/test-results/
 web/playwright-report/
 # OS
 .DS_Store
-web/public/maplibre/

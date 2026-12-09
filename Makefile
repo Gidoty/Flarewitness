@@ -49,10 +49,13 @@ data:
 data-demo:
 	cd engine && uv run flarewitness demo-run
 
-# Copy a published data folder into the web app. Default is the synthetic demo run (Test data).
-# After a real run, use: make web-data DATA_DIR=data/published
+# Copy the data into the web app. Default is the synthetic demo run (Test data).
+# After a real run: make web-data DATA_DIR=data/published PRIVATE_DIR=data/private
+# The public tree goes under web/public (browsers may fetch it). The private tree holds VNF-derived
+# nightly values and goes to web/server-data, which only the web server reads. Never put it under public.
 DATA_DIR ?= data/demo/published
+PRIVATE_DIR ?= data/demo/private
 web-data:
-	rm -rf web/public/data && mkdir -p web/public/data
+	rm -rf web/public/data web/server-data && mkdir -p web/public/data web/server-data
 	cp -r $(DATA_DIR)/. web/public/data/
-	cp data/reference/boundaries/rivers_bayelsa.geojson web/public/data/boundaries.json
+	cp -r $(PRIVATE_DIR)/. web/server-data/

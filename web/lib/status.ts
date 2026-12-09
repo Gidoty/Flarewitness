@@ -29,11 +29,3 @@ export const DISCREPANCY_COLOR: Record<DiscrepancyClass, string> = {
   noOperator: "var(--color-surface)",
   insufficient: "var(--color-surface)",
 };
-
-/** Satellite status of one published month. */
-export function monthStatus(m: { corroborated_flag: boolean; satellite_flag: "none" | "unusual_drop" | "insufficient_data" }): Status {
-  if (m.corroborated_flag) return "corroborated";
-  if (m.satellite_flag === "unusual_drop") return "drop";
-  if (m.satellite_flag === "none") return "normal";
-  return "none";
-}

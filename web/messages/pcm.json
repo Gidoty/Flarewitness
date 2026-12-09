@@ -26,7 +26,7 @@
     "ctaReport": "Report wetin you see",
     "ctaMethod": "How we take make di estimate",
     "legendTitle": "How to read di map",
-    "legendLede": "Every flare site get satellite status. If heat no show, e fit mean plenty thing, so we no dey read am alone.",
+    "legendLede": "Every flare site get satellite status as marker. If heat no show, e fit mean plenty thing, so we no dey read am alone.",
     "sitesTitle": "Flare sites",
     "emptyTitle": "We neva publish site results",
     "emptyBody": "Di first satellite results go show here after di first data run. You fit send witness report now.",
@@ -35,19 +35,19 @@
   "status": {
     "normal": {
       "label": "E dey burn as e dey burn before",
-      "description": "Di heat wey satellite see match how dis site don dey burn for recent time."
+      "description": "No night run wey satellite no see am. Di recent nights for dis site match how e dey burn."
     },
     "drop": {
       "label": "Satellite see less heat pass before",
-      "description": "Satellite see less heat pass how dis site don dey burn for recent time. E fit be cloud, shut-in, less flaring, or flare don go off. We need witness."
+      "description": "Satellite no see am for {n} or more clear nights one after di other, for site wey dey burn usually. E fit be shut-in, less flaring, or flare don go off. We need witness."
     },
     "corroborated": {
       "label": "Flare fit don go off or gas dey vent",
-      "description": "Satellite see less heat pass before, and at least two witness report say flare don go off or gas dey vent."
+      "description": "Satellite no see am for {n} or more clear nights one after di other, and at least two witness report during dat time say flare don go off or gas dey vent."
     },
     "none": {
       "label": "Data no reach",
-      "description": "Clear nights no reach dis month to compare with how di site don dey burn."
+      "description": "Clear nights no reach before now, or di record too short, to judge di nights."
     }
   },
   "discrepancy": {
@@ -67,7 +67,7 @@
     "accessibility": "Accessibility",
     "code": "Source code",
     "independent": "FlareWitness na independent project. When we call di name of Earth Observation Group and Colorado School of Mines, na to give credit for di data, e no mean say dem support FlareWitness.",
-    "monthly": "Di figures na monthly summary. We no dey publish di raw satellite records.",
+    "monthly": "Di satellite results dey show as picture of one night by one night. We no dey publish di raw satellite records or monthly figures.",
     "syntheticNote": "The data on this site is synthetic while real satellite data is awaited. Nothing here describes a real flare."
   },
   "errors": {
@@ -89,32 +89,24 @@
   },
   "map": {
     "title": "Flare sites",
-    "lede": "Each marker is one flare site, placed to about 1 km. Select a site to see its monthly record.",
-    "filterLabel": "Show",
+    "lede": "Each marker is one flare site, placed to about 1 km. Shape and colour show its satellite status. Select a site to read its status and nightly timeline.",
+    "filterLabel": "Highlight on the map",
     "filterAll": "All sites",
     "filterDrop": "Unusual drop in detections",
     "filterCorroborated": "Possible unlit flare or venting",
-    "count": "{shown} of {total} sites",
-    "none": "No sites match this filter.",
-    "mapLabel": "Map of flare sites in Rivers and Bayelsa States. The list below has the same sites.",
+    "areaLabel": "Area",
+    "areaAll": "Both states",
+    "mapAlt": "Map of flare sites in Rivers and Bayelsa States. Marker shape and colour show each site's satellite status. Open a site to read its status in words. The list below has every site.",
+    "mapNote": "Status appears only in the picture and on each site's own page.",
     "listLabel": "Flare sites",
-    "latest": "Latest month: {month}",
-    "rate": "Detected on {pct}% of observable nights",
-    "noRate": "No rate for this month",
-    "noReports": "Open site",
+    "linkLabel": "Open {name}",
     "testBanner": "Test data",
-    "testBannerBody": "These sites and numbers are synthetic. They exist to test the software and do not describe any real flare. Real results replace them once the first satellite data run is published.",
-    "loadingMap": "Loading map",
-    "mapError": "The map could not load. The list below has every site.",
+    "testBannerBody": "These sites and nights are synthetic. They exist to test the software and do not describe any real flare. Real results replace them once the first satellite data run is published.",
     "state": {
       "Rivers": "Rivers State",
       "Bayelsa": "Bayelsa State"
     },
-    "attribution": "Boundaries: Natural Earth",
-    "zoomIn": "Zoom in",
-    "zoomOut": "Zoom out",
-    "open": "Open site",
-    "cluster": "{n} sites close together. Zoom in to separate them."
+    "open": "Open site"
   },
   "site": {
     "back": "All sites",
@@ -122,65 +114,46 @@
     "place": "{state}, near {lat}°N {lon}°E",
     "placeUnknown": "No place name in the official data we use yet",
     "position": "Location rounded to about 1 km.",
-    "status": "Satellite status, {month}",
-    "chartTitle": "Monthly share of observable nights with a detected flare",
-    "chartLede": "Each dot is one month. The bar is a 95% interval: the true share is likely somewhere inside it. The shaded band is this site's own range over the 12 months before.",
-    "tableTitle": "Monthly figures",
-    "colMonth": "Month",
-    "colDetected": "Nights detected",
-    "colObservable": "Observable nights (estimate)",
-    "colRate": "Share",
-    "colInterval": "95% interval",
-    "colStatus": "Status",
-    "colCaveats": "Notes",
-    "reading": "Reading for {month}",
-    "selectHint": "Select a month on the chart to read it here.",
-    "baseline": "Own range, previous 12 months",
-    "baselineNone": "No baseline yet",
+    "status": "Satellite status, latest night {date}",
+    "runLine": "Not detected on {n} observable nights in a row, since {since}.",
+    "runNone": "No current run of nights without a detection.",
+    "timelineTitle": "Nightly timeline",
+    "timelineLede": "One square per night, for the last 13 weeks. Each row is a week, Monday to Sunday.",
+    "timelineAlt": "Calendar of the 13 weeks up to {date}, one square per night. Squares show detected, not detected on an observable night, or not observable, with marks on nights that have witness reports. {run}",
+    "timelineNote": "The timeline is a picture. Satellite values are not offered as data.",
+    "legendDetected": "Detected",
+    "legendNotDetected": "Not detected, night was observable",
+    "legendNotObservable": "Not observable (cloud or no pass)",
+    "legendWitness": "Witness report(s) that night",
+    "legendUnlit": "Witness reports an unlit flare",
+    "legendRun": "Current run of nights",
+    "notObservableNote": "A night that was not observable says nothing about the flare.",
     "witnessTitle": "Community reports",
-    "witnessEmpty": "No community reports are public for this site yet. A site's counts appear here once at least 3 reports are accepted in a month.",
+    "witnessEmpty": "Fewer than 3 community reports for this site in the last 13 weeks, so none are shown. Counts and nights appear once 3 are accepted.",
     "witnessNote": "Reports are anonymous and shown only as counts.",
+    "witnessCounts": "{n} reports in the last 13 weeks",
+    "witnessUnlit": "{n} described an unlit flare",
+    "witnessSmell": "{n} reported a smell",
+    "witnessSmoke": "{n} reported black smoke",
+    "witnessLoud": "{n} reported unusual noise",
+    "testWitness": "Test data: these witness reports are synthetic.",
     "operatorTitle": "Operator or regulator figure",
     "operatorNone": "No operator figure published",
     "operatorBody": "We could not find an official public figure for this site. We do not estimate one.",
     "discrepancyTitle": "Satellite compared with operator figure",
     "discrepancyWithheld": "Not shown. The satellite data licence does not allow volume estimates for the current and previous year, and this comparison depends on one.",
     "discrepancyNone": "Not shown. There is no operator figure to compare with.",
-    "caveat": {
-      "cloud_uncertain": "Cloud cover is uncertain",
-      "short_record": "Short record",
-      "fallback_source": "Lower-detail source",
-      "few_observable_nights": "Few observable nights"
-    },
-    "confidence": {
-      "low": "Low confidence",
-      "medium": "Medium confidence",
-      "high": "High confidence"
-    },
-    "source": "Source: satellite detections, model version {version}. Figures are estimates, not verified.",
+    "source": "Source: satellite detections, model version {version}. Estimates, not verified.",
     "notFoundTitle": "Site not found",
     "notFoundBody": "This site is not in the published data.",
-    "chartAria": "Chart of the monthly share of observable nights with a detected flare, with one control per month",
-    "intervalLegend": "95% interval",
-    "detected": "{d} of {o} observable nights detected",
-    "interval": "95% interval {lo}% to {hi}%",
-    "scrollHint": "Scroll sideways to see earlier months.",
-    "nights": "{d} of {o}",
-    "statusDescriptionLabel": "What this means",
     "nearPlace": "Near {place}",
     "siteCode": "Site code {id}",
     "placeSource": "Place name: {source}. The nearest listed place, about {distance} km from the site.",
-    "testWitness": "Test data: these witness reports are synthetic.",
-    "witnessCounts": "{n} reports in {month}",
-    "witnessUnlit": "{n} described an unlit flare",
-    "witnessSmell": "{n} reported a smell",
-    "witnessSmoke": "{n} reported black smoke",
-    "witnessLoud": "{n} reported unusual noise",
     "stateAndPosition": "{state}, {lat}°N {lon}°E",
     "packetTitle": "Evidence packet",
-    "packetBody": "One-page PDF and di monthly data wey dey behind am, for one zip file. Anybody fit check later say nobody change di file.",
-    "packetButton": "Download packet, {month}",
-    "packetVerify": "Check packet wey dem send you"
+    "packetBody": "A one-page PDF with the nightly timeline, plus the method, parameters, witness counts and hashes, in one zip file. Anyone can check later that the file has not been changed.",
+    "packetButton": "Download packet, {date}",
+    "packetVerify": "Check a packet you received"
   },
   "witness": {
     "title": "Report wetin you see for flare",

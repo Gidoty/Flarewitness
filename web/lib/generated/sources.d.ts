@@ -1,6 +1,5 @@
 /* Generated from engine/schemas. Do not edit. Run `make schema`. */
 
-export type AsOfMonth = string;
 export type GeneratedAt = string;
 /**
  * True for any output built from synthetic input.
@@ -27,7 +26,6 @@ export type Url = string;
 export type Sources = Source[];
 
 export interface SourcesFile {
-  as_of_month: AsOfMonth;
   generated_at: GeneratedAt;
   is_test_data: IsTestData;
   licence_notice: LicenceNotice;

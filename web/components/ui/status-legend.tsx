@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
 import { StatusMark } from "@/components/ui/marks";
+import { PARAMETERS } from "@/lib/generated/parameters";
 import { STATUSES } from "@/lib/status";
 
 export function StatusLegend() {
@@ -13,7 +14,7 @@ export function StatusLegend() {
           </span>
           <span>
             <span className="block text-sm font-semibold text-ink">{t(`${status}.label`)}</span>
-            <span className="mt-1 block text-sm text-ink-2">{t(`${status}.description`)}</span>
+            <span className="mt-1 block text-sm text-ink-2">{t(`${status}.description`, { n: PARAMETERS.run_min_nights })}</span>
           </span>
         </li>
       ))}

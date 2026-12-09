@@ -6,6 +6,12 @@ const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  // The server-only data tree and the render fonts must ship with the functions that read them.
+  outputFileTracingIncludes: {
+    "/api/img/**": ["./server-data/**/*", "./assets/fonts/**/*"],
+    "/[locale]/**": ["./server-data/**/*"],
+  },
+  serverExternalPackages: ["@resvg/resvg-js", "sharp"],
   async headers() {
     return [
       {

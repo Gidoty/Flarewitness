@@ -8,7 +8,7 @@ import { MODEL_VERSION, PARAMETERS as P } from "@/lib/generated/parameters";
 export const metadata: Metadata = {
   title: "About and method",
   description:
-    "How FlareWitness turns satellite detections and community reports into monthly estimates, every assumption we make, and what the estimates cannot tell you.",
+    "How FlareWitness turns satellite detections and community reports into nightly timelines and flags, every assumption we make, and what they cannot tell you.",
 };
 
 const ASSUMPTIONS: { name: string; value: string; why: string }[] = [
@@ -19,12 +19,13 @@ const ASSUMPTIONS: { name: string; value: string; why: string }[] = [
   { name: "Neighbour radius", value: `${P.neighbour_radius_km} km`, why: "A night counts as observed at a site if nearby sites were detected or the site itself was." },
   { name: "Neighbours needed", value: `${P.neighbour_min_sites} sites`, why: "Fewer neighbours than this and the night is marked unobserved, because we cannot tell clear sky from cloud." },
   { name: "Neighbour detection share", value: `${Math.round(P.neighbour_detect_share * 100)}%`, why: "If at least this share of neighbours were detected, the sky was clear, so a missing detection at the site is a real quiet night." },
-  { name: "Minimum nights of data in a month", value: `${P.min_file_nights_per_month} nights`, why: "Months with fewer nights of satellite files are not published." },
-  { name: "Minimum observable nights for a monthly rate", value: `${P.min_observable_nights} nights`, why: "Below this, we publish no rate and say so." },
-  { name: "Baseline window", value: `${P.baseline_months} months`, why: "The comparison period is the trailing twelve months before the month shown." },
-  { name: "Minimum observable nights in the baseline", value: `${P.baseline_min_observable_nights} nights`, why: "Without enough baseline nights, no unusual-drop flag is raised." },
-  { name: "Confidence interval", value: `95% (z = ${P.ci_z})`, why: "Wilson interval on the share of observable nights with a detection." },
-  { name: "Unlit reports needed to corroborate", value: `${P.corroboration_min_unlit_reports} reports`, why: "A satellite drop is marked corroborated only when at least this many witnesses report an unlit flare at the site in that month." },
+  { name: "Run length (N)", value: `${P.run_min_nights} observable nights in a row`, why: "A site is flagged only when it is not detected on this many observable nights in a row. Cloudy nights in between are skipped and do not break the run." },
+  { name: "Usual pattern window", value: `${P.baseline_nights} nights`, why: "The nights before the run, used to check that the site was usually burning." },
+  { name: "Observable nights needed in that window", value: `${P.baseline_min_observable} nights`, why: "With fewer, the site shows \u201cNot enough data\u201d and is never flagged." },
+  { name: "Usually burning", value: `detected on ${Math.round(P.baseline_min_detect_share * 100)}% of those nights`, why: "A site that rarely burned is not flagged when it is quiet." },
+  { name: "Latest observable night", value: `within ${P.stale_nights} nights`, why: "If the satellite has not had a clear view of the site for longer than this, we make no judgement." },
+  { name: "Timeline length", value: `${P.timeline_nights} nights (13 weeks)`, why: "The nightly timeline shows this many nights, ending on the latest night in the data." },
+  { name: "Unlit reports needed to corroborate", value: `${P.corroboration_min_unlit_reports} reports`, why: "A flagged run is marked corroborated only when at least this many witness reports of an unlit flare fall within the run." },
   { name: "Smallest public witness group", value: `${P.public_min_cell} reports`, why: "Witness counts below this are hidden, to protect the people who made them." },
 ];
 
@@ -56,8 +57,8 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
           {[
             ["three-sources", "Three sources"],
             ["satellite", "What the satellite sees"],
-            ["monthly", "The monthly figure"],
-            ["drop", "The unusual-drop flag"],
+            ["nightly", "The nightly timeline"],
+            ["drop", "The flags"],
             ["witness", "Community reports"],
             ["operator", "Operator figures"],
             ["assumptions", "Every assumption"],
@@ -75,7 +76,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
           <h2 id="three-sources" className="text-2xl">Three sources</h2>
           <p>Each site page can show up to three things side by side.</p>
           <ul className="list-disc space-y-2 pl-6">
-            <li><strong>Satellite detections.</strong> Heat from flares recorded by the VIIRS Nightfire product, summarised by month.</li>
+            <li><strong>Satellite detections.</strong> Heat from flares recorded by the VIIRS Nightfire product, shown night by night as a picture.</li>
             <li><strong>Community reports.</strong> What trained witnesses saw, smelled and heard near the site, collected anonymously.</li>
             <li><strong>Operator or regulator figures.</strong> Shown only where an official public source exists. We never estimate or fill in an operator figure. Where none is published, the site shows &ldquo;No operator figure published&rdquo; as a neutral state.</li>
           </ul>
@@ -96,33 +97,48 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
           </p>
         </section>
 
-        <section aria-labelledby="monthly" className="space-y-3">
-          <h2 id="monthly" className="text-2xl">The monthly figure</h2>
+        <section aria-labelledby="nightly" className="space-y-3">
+          <h2 id="nightly" className="text-2xl">The nightly timeline</h2>
           <p>
             On any one night the satellite either detects a flare at a site, sees it quiet, or cannot tell because of
             cloud or a gap in coverage. We cannot read cloud cover directly, so we use a proxy. A night counts as{" "}
             <strong>observable</strong> at a site when the site was detected, or when at least{" "}
             {Math.round(P.neighbour_detect_share * 100)}% of at least {P.neighbour_min_sites} sites within {P.neighbour_radius_km} km
-            were detected that night. Other nights are unobserved and are left out, not counted as quiet.
+            were detected that night. Each night is then one of three states:
           </p>
+          <ul className="list-disc space-y-2 pl-6">
+            <li><strong>Detected.</strong> The satellite saw heat at the site.</li>
+            <li><strong>Not detected on an observable night.</strong> Nearby sites were seen and this one was not.</li>
+            <li><strong>Not observable.</strong> Cloud, no pass, or no data file. This says nothing about the flare.</li>
+          </ul>
           <p>
-            The monthly figure is the share of observable nights with a detection, with a 95% Wilson confidence
-            interval. Example: a site detected on 9 of 12 observable nights in a month has a rate of 75%, with an
-            interval of roughly 47% to 91%. The interval is wide because 12 nights is a small sample, and the page
-            shows the width instead of hiding it.
+            The site page shows the last 13 weeks as a calendar picture, one square per night, with the nights that
+            have witness reports marked on the same squares. We average nothing: there are no monthly figures,
+            rates or shares. The Earth Observation Group, which produces the data, does not allow monthly
+            aggregation. It allows nightly data to be published only in a format that cannot be downloaded, so the
+            timeline and the map are pictures drawn on our server, and the nightly values are not offered as data.
           </p>
-          <p>We publish monthly figures only. Nightly records stay internal and are never shown or offered for download.</p>
         </section>
 
         <section aria-labelledby="drop" className="space-y-3">
-          <h2 id="drop" className="text-2xl">The unusual-drop flag</h2>
+          <h2 id="drop" className="text-2xl">The flags</h2>
           <p>
-            For each month we compute a baseline from the trailing {P.baseline_months} months. The flag is raised when
-            the whole confidence interval for the month sits below the whole interval for the baseline. It means the
-            site was detected much less often than usual. It does not say why. A flare can be shut down for repairs,
-            turned off because production stopped, or have gone out while gas keeps venting.
+            A flag rests on a run of nights, not on an average. <strong>Unusual drop in detections</strong> means the
+            site was not detected on {P.run_min_nights} or more observable nights in a row, up to the latest night, at a
+            site that was usually burning in the {P.baseline_nights} nights before the run. Cloudy nights inside the run
+            are skipped. They do not count towards it and do not break it.
           </p>
-          <p>The flag is a prompt to look closer, and the map labels it that way.</p>
+          <p>
+            The number {P.run_min_nights} is a judgement, not a statistical test. If nights were independent and a site
+            were seen on 9 of 10 clear nights, {P.run_min_nights} misses in a row would happen by chance about once in ten
+            million runs. If it were seen on only 7 of 10 clear nights, about once in 4,500 runs. That is why a site must
+            have been usually burning ({Math.round(P.baseline_min_detect_share * 100)}% of its clear nights) before it can be
+            flagged. Real nights are not independent, so treat these odds as a guide only.
+          </p>
+          <p>
+            The flag does not say why. A flare can be shut down for repairs, turned off because production stopped, or
+            have gone out while gas keeps venting. The map labels it as a prompt to look closer.
+          </p>
         </section>
 
         <section aria-labelledby="witness" className="space-y-3">
@@ -134,8 +150,8 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
           </p>
           <p>
             A satellite drop is marked <strong>corroborated</strong> only when at least {P.corroboration_min_unlit_reports}{" "}
-            witnesses reported an unlit flare at that site in the same month. One report is shown as a report, not as
-            confirmation. Witness counts below {P.public_min_cell} are hidden. Demonstration reports are always labelled
+            witness reports of an unlit flare fall on the nights of the run. One report is shown as a report, not as
+            confirmation. Reports cannot yet be proven to come from independent people, so two reports are a prompt, not proof. Witness counts below {P.public_min_cell} are hidden. Demonstration reports are always labelled
             &ldquo;Test data&rdquo;.
           </p>
         </section>
@@ -175,7 +191,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
           <ul className="list-disc space-y-2 pl-6">
             <li><strong>Heat is not methane.</strong> The satellite cannot measure gas that is vented without burning.</li>
             <li><strong>One pass a night.</strong> A flare that goes out at 03:00 and relights by dawn is not seen.</li>
-            <li><strong>Cloud is a guess.</strong> Our observable-night proxy is an approximation. In the wet season, cloud can leave few observable nights, and many months will show no rate.</li>
+            <li><strong>Cloud is a guess.</strong> Our observable-night proxy is an approximation. In the wet season, cloud can leave few observable nights, and many sites will show &ldquo;Not enough data&rdquo;.</li>
             <li><strong>Site locations are approximate.</strong> Detections are matched to sites by position, and the boundary data is generalised.</li>
             <li><strong>Small samples.</strong> Community reports are sparse in most places. Absence of reports is not evidence of absence.</li>
             <li><strong>No volumes for recent years.</strong> See above. This is a licence condition, not a modelling choice.</li>
@@ -187,7 +203,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
         <section aria-labelledby="sources" className="space-y-3">
           <h2 id="sources" className="text-2xl">Data sources and licences</h2>
           <ul className="list-disc space-y-2 pl-6">
-            <li><strong>VIIRS Nightfire</strong>, from the Earth Observation Group, Payne Institute for Public Policy, Colorado School of Mines. Used under the VIIRS Nightfire Academic Licence. We publish only our own monthly summaries, never the raw records.</li>
+            <li><strong>VIIRS Nightfire</strong>, from the Earth Observation Group, Payne Institute for Public Policy, Colorado School of Mines. Used under the VIIRS Nightfire Academic Licence. We show nightly results only as pictures drawn on our server, as the Earth Observation Group requires, and never publish the raw records or monthly figures.</li>
             <li><strong>NASA VIIRS near-real-time active fire data</strong> may be used as a fallback. It shows where and when a fire burns, but not flare temperature or gas volume, so anything built on it is labelled a lower-detail source.</li>
             <li><strong>State boundaries</strong> from Natural Earth (public domain), generalised.</li>
             <li><strong>Community reports</strong> collected by FlareWitness.</li>

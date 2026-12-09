@@ -4,7 +4,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Notice } from "@/components/ui/notice";
 import { WitnessFlow, type SiteOption, type WitnessLabels } from "@/components/witness/witness-flow";
 import en from "@/messages/en.json";
-import { loadDataMode, loadOverview } from "@/lib/data";
+import { loadCatalogue, loadDataMode } from "@/lib/data";
 import { localePath } from "@/lib/locale-path";
 import { siteName } from "@/lib/site-name";
 
@@ -18,11 +18,11 @@ export default async function WitnessPage({ params }: { params: Promise<{ locale
   const t = await getTranslations("witness");
   const m = await getTranslations("map");
   const s = await getTranslations("site");
-  const overview = await loadOverview().catch(() => null);
+  const catalogue = await loadCatalogue().catch(() => null);
   const mode = await loadDataMode();
 
-  const sites: SiteOption[] = (overview?.sites ?? [])
-    .map(({ site }) => {
+  const sites: SiteOption[] = (catalogue?.sites ?? [])
+    .map((site) => {
       const { title, code } = siteName(site, s, m);
       return { id: site.site_id, title, code, state: m(`state.${site.state}`) };
     })

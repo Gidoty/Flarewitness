@@ -2,6 +2,12 @@
 export const OUTLINE = {
   "width": 520.0,
   "height": 344.5,
+  "projection": {
+    "minLon": 5.386,
+    "maxLat": 5.7232,
+    "kx": 0.9961981959448454,
+    "scale": 237.427556389877
+  },
   "states": [
     {
       "name": "Bayelsa",
@@ -9,7 +15,13 @@ export const OUTLINE = {
       "label": {
         "x": 132.4,
         "y": 210.3
-      }
+      },
+      "bbox": [
+        0.0,
+        78.4,
+        316.1,
+        344.5
+      ]
     },
     {
       "name": "Rivers",
@@ -17,7 +29,13 @@ export const OUTLINE = {
       "label": {
         "x": 340.6,
         "y": 161.8
-      }
+      },
+      "bbox": [
+        236.5,
+        0.0,
+        520.0,
+        328.7
+      ]
     }
   ]
 } as const;

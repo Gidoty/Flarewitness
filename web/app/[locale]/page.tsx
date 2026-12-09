@@ -7,23 +7,26 @@ import { Notice } from "@/components/ui/notice";
 import { StatusLegend } from "@/components/ui/status-legend";
 import Link from "next/link";
 import { localePath } from "@/lib/locale-path";
-import { Explorer } from "@/components/map/explorer";
-import { loadDataMode, loadOverview } from "@/lib/data";
+import { MapView } from "@/components/map/map-view";
+import { loadCatalogue, loadDataMode } from "@/lib/data";
+import { parseArea, parseShow } from "@/lib/render/map";
 import { siteName } from "@/lib/site-name";
 
 export default async function HomePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<{ show?: string; area?: string }>;
 }) {
   const { locale } = await params;
+  const query = await searchParams;
   setRequestLocale(locale);
   const t = await getTranslations("home");
   const e = await getTranslations("estimate");
   const m = await getTranslations("map");
-  const st = await getTranslations("status");
   const s = await getTranslations("site");
-  const overview = await loadOverview().catch(() => null);
+  const catalogue = await loadCatalogue().catch(() => null);
   const mode = await loadDataMode();
 
   return (
@@ -69,24 +72,18 @@ export default async function HomePage({
           <h2 id="sites-title" className="text-xl">
             {t("sitesTitle")}
           </h2>
-          {overview && overview.sites.length > 0 ? (
+          {catalogue && catalogue.sites.length > 0 ? (
             <div className="mt-4 space-y-4">
-              {overview.isTestData ? <Notice variant="estimate" title={m("testBanner")}>{m("testBannerBody")}</Notice> : null}
+              {catalogue.isTestData ? <Notice variant="estimate" title={m("testBanner")}>{m("testBannerBody")}</Notice> : null}
               <p className="max-w-2xl text-ink-2">{m("lede")}</p>
-              <Explorer
+              <MapView
+                locale={locale}
                 mode={mode}
-                sites={overview.sites.map(({ site, status, rate }) => ({
-                  id: site.site_id,
-                  title: siteName(site, s, m).title,
-                  code: site.site_id, lat: site.lat, lon: site.lon, state: m(`state.${site.state}`), status,
-                  statusLabel: st(`${status}.label`), rate, href: localePath(locale, `/sites/${site.site_id}`),
-                }))}
-                labels={{
-                  filterLabel: m("filterLabel"), filterAll: m("filterAll"), filterDrop: m("filterDrop"), filterCorroborated: m("filterCorroborated"),
-                  count: m("count"), none: m("none"), mapLabel: m("mapLabel"), listLabel: m("listLabel"), loadingMap: m("loadingMap"),
-                  mapError: m("mapError"), open: m("open"), rate: m("rate"), noRate: m("noRate"), siteCode: s("siteCode", { id: "{id}" }),
-                  attribution: m("attribution"), zoomIn: m("zoomIn"), zoomOut: m("zoomOut"), cluster: m("cluster"),
-                }}
+                area={parseArea(query.area)}
+                show={parseShow(query.show)}
+                sites={catalogue.sites
+                  .map((site) => ({ id: site.site_id, title: siteName(site, s, m).title, code: site.site_id, state: m(`state.${site.state}`), lat: site.lat, lon: site.lon }))
+                  .sort((x, y) => x.title.localeCompare(y.title))}
               />
             </div>
           ) : (

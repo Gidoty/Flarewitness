@@ -28,6 +28,7 @@ from flarewitness.model.monthly import build_months, month_counts
 from flarewitness.model.witness import WitnessCounts
 from flarewitness.params import Parameters
 from flarewitness.publish.export import export_all
+from flarewitness.publish.packets import write_packets
 from flarewitness.sites.catalogue import CatalogueSite, build_catalogue, detected_sites_by_night
 
 
@@ -156,6 +157,7 @@ def run(
         primary_source_id=SOURCE_ID,
         places=places,
     )
+    write_packets(out_dir, params)
     all_months = [m for ms in series.values() for m in ms]
     return RunSummary(
         files=files,

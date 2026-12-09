@@ -1,0 +1,91 @@
+{
+ "is_test_data": true,
+ "licence_notice": "Synthetic test data. Not derived from satellite observations.",
+ "model_version": "0.1.0-dev",
+ "packets": [
+  {
+   "bytes": 10797,
+   "month": "2025-06",
+   "path": "fw5c5472a2/2025-06.zip",
+   "sha256": "aaa04e2af83451ffd827ed726e5f2634df15f53000f99b6b8f26d23c0ba954f5",
+   "site_id": "fw5c5472a2"
+  },
+  {
+   "bytes": 10789,
+   "month": "2025-06",
+   "path": "fw2278d9b3/2025-06.zip",
+   "sha256": "5bb132439e676f4eb4ba6aa4e26983a4817f1f956a205d9c44ddb635f70434f0",
+   "site_id": "fw2278d9b3"
+  },
+  {
+   "bytes": 10776,
+   "month": "2025-06",
+   "path": "fw67c5493e/2025-06.zip",
+   "sha256": "8535ae6f5c8398cebc5d27c3969c748c5c3efe0b0cf44d015b3e019368b9c5e8",
+   "site_id": "fw67c5493e"
+  },
+  {
+   "bytes": 10943,
+   "month": "2025-06",
+   "path": "fwe20c9ca8/2025-06.zip",
+   "sha256": "da811f3f5d601de77fbe14bb97e0b3566ea8225d99b35d716965e2f1a258707c",
+   "site_id": "fwe20c9ca8"
+  },
+  {
+   "bytes": 10748,
+   "month": "2025-06",
+   "path": "fw51dc4a91/2025-06.zip",
+   "sha256": "480fe2426ab2d1f9c27d72a4fdc91476647f7e897e47950a4e2b86f5e6b758ba",
+   "site_id": "fw51dc4a91"
+  },
+  {
+   "bytes": 10784,
+   "month": "2025-06",
+   "path": "fw8751cdd5/2025-06.zip",
+   "sha256": "7a8218770cdec8d267ed6841fa461b7eb19e3822788d77f6344de0abb1e21393",
+   "site_id": "fw8751cdd5"
+  },
+  {
+   "bytes": 10494,
+   "month": "2025-06",
+   "path": "fwd51ea789/2025-06.zip",
+   "sha256": "0f10acc43ba70a45f4a092a8577db9da7af172d76683a9c6bb1f60f67859d95f",
+   "site_id": "fwd51ea789"
+  },
+  {
+   "bytes": 10796,
+   "month": "2025-06",
+   "path": "fw8b7836dc/2025-06.zip",
+   "sha256": "30d19fe32d7f1128fdb5396c5a9aaca1981a9648b1772dce6f491973d587a8ae",
+   "site_id": "fw8b7836dc"
+  },
+  {
+   "bytes": 10790,
+   "month": "2025-06",
+   "path": "fwd4d5ba42/2025-06.zip",
+   "sha256": "da80dd7e933cb0de3db8c6a66185d97984f3552a9df8ea5b17ccdb23af957953",
+   "site_id": "fwd4d5ba42"
+  },
+  {
+   "bytes": 10816,
+   "month": "2025-06",
+   "path": "fwac6a3a15/2025-06.zip",
+   "sha256": "a9233b080070da0b837b14a19b19d4d253ca8720c822f52a15388c42b1992143",
+   "site_id": "fwac6a3a15"
+  },
+  {
+   "bytes": 10777,
+   "month": "2025-06",
+   "path": "fw2ae22917/2025-06.zip",
+   "sha256": "3ea36943cf55ab2d44a0518a322a3bf2427f636cd9cb1e933cba2d49f2752d57",
+   "site_id": "fw2ae22917"
+  },
+  {
+   "bytes": 10782,
+   "month": "2025-06",
+   "path": "fw161d957d/2025-06.zip",
+   "sha256": "f80c24059492d55c0ac2bcd90a0d5918fb61ae4e7c26f7b9d33cebdf9b799e78",
+   "site_id": "fw161d957d"
+  }
+ ]
+}

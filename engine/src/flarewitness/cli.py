@@ -6,7 +6,7 @@ import argparse
 import json
 from collections.abc import Sequence
 from dataclasses import asdict
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 from flarewitness import MODEL_VERSION
@@ -117,6 +117,9 @@ def main(argv: list[str] | None = None) -> int:
                     boundaries_path,
                     Parameters(),
                     is_test=True,
+                    generated_at=datetime(
+                        2026, 12, 9, 12, 0, tzinfo=UTC
+                    ),  # fixed, so demo packets keep their hash
                     witness_for=demo_witness,
                     rerun_command="make data-demo",
                 )

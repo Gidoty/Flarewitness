@@ -42,3 +42,15 @@ Source: VIIRS Nightfire, Colorado School of Mines.
 **Scope of the EOG reply.** EOG's reply of 9 December 2026 answered the owner's email, which requested access to the nine Niger Delta states under clause 1(f)(iii). The owner has decided to send no further email. FlareWitness publishes Rivers and Bayelsa only for now.
 
 **Licence of what we publish (owner decision, 9 December 2026).** CC BY 4.0 applies only to data FlareWitness creates: witness counts, place names and method text. VNF-derived images are not CC BY and are shown under the VNF Academic Licence. See `DATA_LICENCE.md`.
+
+## Where real nightly files live (owner decision, 9 December 2026)
+
+Real VNF nightly files and everything derived from them at night level (`status.json`, `sites/<id>.json`, the private
+tree written by `make data`) are stored in the **private Supabase Storage bucket `flarewitness-private`**. They never go in
+the public repository, in `web/public`, or in a build artefact that is served.
+
+- The bucket is private and has no policy for anon or authenticated users. Only code holding `SUPABASE_SERVICE_ROLE_KEY` can read it.
+- Server code reads it at runtime (`web/lib/data.ts`, enabled by `FW_PRIVATE_SOURCE=supabase`), with a ten-minute cache. Nothing is returned to the browser as data: the site sends PNG images only.
+- Upload with the engine's private output (`data/<x>/private`) using the Supabase dashboard or the Storage API with the service role key. Keep the same paths (`status.json`, `sites/<id>.json`).
+- The public repository keeps only synthetic test data. `scripts/check-no-raw-data.sh` fails if a tracked server file is not test data.
+- Created by `supabase/migrations/20261209000004_private_nightly_bucket.sql`.

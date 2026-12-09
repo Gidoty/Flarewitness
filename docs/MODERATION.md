@@ -1,16 +1,15 @@
 # Moderation of witness reports
 
 The consent screen tells witnesses that "people at FlareWitness check each report before it counts". This file says
-what that means in practice. Items marked **Owner to confirm** are decisions only the project owner can make. Until they
-are confirmed, the consent wording is a promise the project has not yet staffed, so do not launch the witness form
-publicly before section 1 is filled in.
+what that means in practice. The project lead is the only reviewer for now. A second reviewer is still to be named, and the
+witness form should not be promoted widely until that person is in place.
 
-## 1. Who reviews (Owner to confirm)
+## 1. Who reviews
 
 | Role | Who | Notes |
 |---|---|---|
-| Reviewer | _name or handle, to be filled in_ | Needs Supabase dashboard access (service role). Records a short handle such as `rev-ada`, never a real name. |
-| Second reviewer (backup, and for disputed cases) | _to be filled in_ | At least two people, so no report is accepted or rejected by someone with a stake in the site. |
+| Reviewer | Gideon Owhonda (project lead) | Confirmed by the owner on 9 December 2026. Needs Supabase dashboard access (service role). Records a short handle such as `rev-gideon` in the database, never a full name. |
+| Second reviewer (backup, and for disputed cases) | _The owner will add this person later_ | Until then there is one reviewer. A disputed or site-local report waits for the second reviewer instead of being decided alone. |
 
 Reviewers must not work for, or be paid by, an operator named in published data. A reviewer who lives near a site may review
 it only with a second reviewer's agreement.

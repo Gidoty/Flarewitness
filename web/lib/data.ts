@@ -17,7 +17,26 @@ const PUBLIC_DIR = path.join(process.cwd(), "public", "data");
 const PRIVATE_DIR = path.join(process.cwd(), "server-data");
 
 async function readJson<T>(dir: string, file: string): Promise<T> {
+  if (dir === PRIVATE_DIR && process.env.FW_PRIVATE_SOURCE === "supabase") return readPrivateFromStorage<T>(file);
   return JSON.parse(await readFile(path.join(dir, file), "utf8")) as T;
+}
+
+/**
+ * Real nightly files live in a private Supabase Storage bucket, never in the repository. Set
+ * FW_PRIVATE_SOURCE=supabase to read them. The bucket has no public or anon policy: only this server
+ * code, holding the service role key, can read it. Responses are cached for ten minutes.
+ */
+async function readPrivateFromStorage<T>(file: string): Promise<T> {
+  const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const bucket = process.env.FW_PRIVATE_BUCKET ?? "flarewitness-private";
+  if (!base || !key) throw new Error("private data source is not configured");
+  const res = await fetch(`${base}/storage/v1/object/${bucket}/${file.split(path.sep).join("/")}`, {
+    headers: { Authorization: `Bearer ${key}`, apikey: key },
+    next: { revalidate: 600 },
+  });
+  if (!res.ok) throw new Error(`private data ${file}: ${res.status}`);
+  return (await res.json()) as T;
 }
 
 const validId = (id: string) => /^[a-z0-9-]{3,32}$/.test(id);

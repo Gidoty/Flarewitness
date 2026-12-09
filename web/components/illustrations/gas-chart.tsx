@@ -2,8 +2,9 @@ import { useTranslations } from "next-intl";
 
 /**
  * Nigeria, 2018: gas flared according to official reports and according to a satellite estimate.
- * Figures and source are as supplied by the project owner (BusinessDay article). Not our calculation, and
- * not VNF data processed by FlareWitness.
+ * Figures checked by the project owner against the BusinessDay article: NNPC data as submitted by companies
+ * (282 bcf) and the satellite-based Gas Flare Tracker (472.4 bcf). Not our calculation, and not VNF data
+ * processed by FlareWitness, so the VNF notice is not placed on this chart.
  */
 const OFFICIAL = 282;
 const SATELLITE = 472.4;
@@ -20,7 +21,7 @@ export function GasChart() {
   ];
   return (
     <figure>
-      <svg viewBox="0 0 360 290" role="img" aria-labelledby="gas-t gas-d" className="block h-auto w-full max-w-md">
+      <svg viewBox="0 0 360 300" role="img" aria-labelledby="gas-t gas-d" className="block h-auto w-full max-w-md">
         <title id="gas-t">{t("title")}</title>
         <desc id="gas-d">{t("alt", { official: OFFICIAL, satellite: SATELLITE })}</desc>
         {[0, 100, 200, 300, 400, 500].map((v) => (
@@ -34,7 +35,11 @@ export function GasChart() {
           <g key={b.key}>
             <rect x={b.x} y={base - b.value * scale} width="86" height={b.value * scale} rx="3" fill={b.fill} />
             <text x={b.x + 43} y={base - b.value * scale - 8} textAnchor="middle" fontSize="16" fontWeight="700" fill="#12202b">{b.value}</text>
-            <text x={b.x + 43} y={base + 20} textAnchor="middle" fontSize="13" fill="#12202b">{b.label}</text>
+            <text x={b.x + 43} y={base + 20} textAnchor="middle" fontSize="13" fill="#12202b">
+              {b.label.split(" (").map((part, i) => (
+                <tspan key={i} x={b.x + 43} dy={i === 0 ? 0 : 16}>{i === 0 ? part : `(${part}`}</tspan>
+              ))}
+            </text>
           </g>
         ))}
       </svg>

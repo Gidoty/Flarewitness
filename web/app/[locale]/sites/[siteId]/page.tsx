@@ -43,6 +43,7 @@ export default async function SitePage({ params }: { params: Promise<{ locale: s
   const st = await getTranslations("status");
 
   const mode = data.is_test_data ? "test" : "real";
+  const name = siteName(site, t, m);
   const placeSource = await loadSourceName(site.nearest_place_source_id);
   const status = data.status;
   const runLine =
@@ -76,23 +77,20 @@ export default async function SitePage({ params }: { params: Promise<{ locale: s
       </Link>
 
       <header className="mt-2">
-        <h1 className="text-3xl sm:text-4xl">{siteName(site, t, m).title}</h1>
-        <p className="mt-2 text-ink-2">
-          {site.nearest_place
-            ? `${m(`state.${site.state}`)} \u00b7 ${site.lat.toFixed(2)}\u00b0N, ${site.lon.toFixed(2)}\u00b0E \u00b7 `
-            : ""}
-          {fill(t("siteCode"), { id: site.site_id })}
-        </p>
+        <h1 className="text-3xl sm:text-4xl">{name.title}</h1>
+        <p className="mt-2 text-ink-2">{m(`state.${site.state}`)}</p>
         <p className="mt-1 text-sm text-ink-3">
-          {t("position")}
-          {site.nearest_place ? ` ${t("placeSource", { source: placeSource ?? "gazetteer", distance: site.nearest_place_km ?? 0 })}` : ` ${t("placeUnknown")}.`}
+          {fill(t("coords"), { coords: name.coords })} {fill(t("siteCode"), { id: site.site_id })}.{" "}
+          {site.nearest_place
+            ? t("placeSource", { source: placeSource ?? "gazetteer" })
+            : t("placeUnknown", { max: PARAMETERS.place_max_km })}
         </p>
         <EstimateLine className="mt-3" />
       </header>
 
-      <div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_23rem]">
-        <div className="space-y-5">
-        <section aria-labelledby="timeline" className={card}>
+      <div className="mt-6 grid items-start gap-5 lg:mt-8 lg:grid-cols-[minmax(0,1fr)_23rem] lg:gap-8">
+        <div className="contents lg:block lg:space-y-5">
+        <section aria-labelledby="timeline" className={`${card} order-2 lg:order-none`}>
           <h2 id="timeline" className="text-2xl">{t("timelineTitle")}</h2>
           <p className="mt-1 max-w-2xl text-ink-2">{t("timelineLede")}</p>
           <figure className="mt-5">
@@ -122,7 +120,7 @@ export default async function SitePage({ params }: { params: Promise<{ locale: s
           </ul>
           <p className="mt-3 text-sm text-ink-2">{t("notObservableNote")}</p>
         </section>
-      <section aria-labelledby="operator" className="grid gap-4 rounded-lg border border-line bg-surface p-5 shadow-card sm:grid-cols-2">
+      <section aria-labelledby="operator" className="order-5 grid gap-4 rounded-lg border border-line bg-surface p-5 shadow-card sm:grid-cols-2 lg:order-none">
         <h2 id="operator" className="sr-only">{t("compareTitle")}</h2>
         <p className="flex items-start gap-3 text-sm">
           <FileText aria-hidden className="mt-0.5 size-5 shrink-0 text-action" />
@@ -142,8 +140,8 @@ export default async function SitePage({ params }: { params: Promise<{ locale: s
 
         </div>
 
-        <div className="space-y-5">
-          <section aria-labelledby="status" className={card}>
+        <div className="contents lg:block lg:space-y-5">
+          <section aria-labelledby="status" className={`${card} order-1 lg:order-none`}>
             <h2 id="status" className="text-sm font-semibold text-ink-2">{fill(t("status"), { date: longDate(data.as_of) })}</h2>
             <div className="mt-3 flex gap-3">
               <span className="mt-1 shrink-0"><StatusMark status={status} size={28} /></span>
@@ -155,7 +153,7 @@ export default async function SitePage({ params }: { params: Promise<{ locale: s
             </div>
           </section>
 
-          <section aria-labelledby="packet" className={card}>
+          <section aria-labelledby="packet" className={`${card} order-3 lg:order-none`}>
             <h2 id="packet" className="flex items-center gap-2 text-lg"><Download aria-hidden className="size-5" />{t("packetTitle")}</h2>
             <p className="mt-2 text-sm text-ink-2">{t("packetBody")}</p>
             <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1">
@@ -171,7 +169,7 @@ export default async function SitePage({ params }: { params: Promise<{ locale: s
             </div>
           </section>
 
-          <section aria-labelledby="witness" className={card}>
+          <section aria-labelledby="witness" className={`${card} order-4 lg:order-none`}>
             <h2 id="witness" className="flex items-center gap-2 text-lg"><Users aria-hidden className="size-5" />{t("witnessTitle")}</h2>
             {data.witness.length > 0 ? (
               <div className="mt-3">

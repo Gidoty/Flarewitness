@@ -42,7 +42,7 @@
     "howTitle": "How it works",
     "howLede": "Three kinds of evidence go in. A public, checkable evidence packet comes out.",
     "whyTitle": "Why this matters",
-    "whyBody": "In 2018 the official figure for gas flared in Nigeria was 282 billion cubic feet. A satellite estimate for the same year was 472.4. The article linked under the chart discusses why such figures differ. Differences can have ordinary causes, such as method and coverage. A gap is a question to ask, not a finding about anyone.",
+    "whyBody": "In 2018 NNPC data, as submitted by companies, showed 282 billion cubic feet of gas flared in Nigeria. The satellite-based Gas Flare Tracker reported 472.4 for the same year. The article linked under the chart discusses why such figures differ. Differences can have ordinary causes, such as method and coverage. A gap is a question to ask, not a finding about anyone.",
     "whyBody2": "FlareWitness adds a third source: people who live next to the flare and can see, smell and hear what a satellite cannot.",
     "reportTitle": "Live near a flare?",
     "reportBody": "Send an anonymous report from your phone. It works offline and sends when you have a signal."
@@ -126,7 +126,7 @@
     "back": "All sites",
     "title": "Flare site {id}",
     "place": "{state}, near {lat}°N {lon}°E",
-    "placeUnknown": "No place name in the official data we use yet",
+    "placeUnknown": "No listed place within {max} km.",
     "position": "Location rounded to about 1 km.",
     "status": "Satellite status, latest night {date}",
     "runLine": "Not detected on {n} observable nights in a row, since {since}.",
@@ -162,8 +162,7 @@
     "notFoundBody": "This site is not in the published data.",
     "nearPlace": "Near {place}",
     "siteCode": "Site code {id}",
-    "placeSource": "Place name: {source}. The nearest listed place, about {distance} km from the site.",
-    "stateAndPosition": "{state}, {lat}°N {lon}°E",
+    "placeSource": "Place name from {source}.",
     "packetTitle": "Evidence packet",
     "packetBody": "A one-page PDF with the nightly timeline, plus the method, parameters, witness counts and hashes, in one zip file. Anyone can check later that the file has not been changed.",
     "packetButton": "Download packet, {date}",
@@ -182,7 +181,10 @@
     "compareWhyWithheld": "The satellite data licence does not allow volume estimates for the current and previous year.",
     "compareWhyNone": "There is no operator figure to compare with.",
     "witnessShort": "Fewer than 3 community reports in the last 13 weeks, so none are shown.",
-    "keyTitle": "Key to the timeline"
+    "keyTitle": "Key to the timeline",
+    "fromPlace": "{km} km from {place}",
+    "unnamed": "Flare site in {state}",
+    "coords": "{coords}, rounded to about 1 km."
   },
   "witness": {
     "title": "Report what you see at a flare",
@@ -312,12 +314,12 @@
   },
   "gas": {
     "title": "Nigeria 2018: gas flared, official reports and a satellite estimate",
-    "alt": "Bar chart. Officially reported gas flared in Nigeria in 2018: {official} billion cubic feet. Satellite estimate for the same year: {satellite} billion cubic feet.",
+    "alt": "Bar chart. Gas flared in Nigeria in 2018 according to NNPC data as submitted by companies: {official} billion cubic feet. Satellite-based Gas Flare Tracker estimate for the same year: {satellite} billion cubic feet.",
     "axis": "Billion cubic feet (bcf)",
-    "official": "Officially reported",
-    "satellite": "Satellite estimate",
+    "official": "Officially reported (NNPC)",
+    "satellite": "Satellite estimate (Gas Flare Tracker)",
     "colSource": "Source of figure",
-    "note": "Figures for 2018 as cited in the article. They are not FlareWitness estimates.",
+    "note": "Figures for 2018 as cited in the article: NNPC data as submitted by companies, and the satellite-based Gas Flare Tracker. They are not FlareWitness estimates.",
     "sourceLink": "Source: BusinessDay"
   },
   "methodFlow": {

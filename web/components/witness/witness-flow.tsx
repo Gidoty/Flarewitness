@@ -11,10 +11,14 @@ export type WitnessLabels = {
   [key: string]: string | Rec;
   lit: Rec; smoke: Rec; smell: Rec; noise: Rec; errors: Rec;
 };
-export type SiteOption = { id: string; label: string; state: string };
+export type SiteOption = { id: string; title: string; code: string; state: string };
 
 type Step = "consent" | "form" | "done";
 type Answers = { siteId: string; observedAt: string; lit: string; smoke: string; smell: string; noise: string };
+
+function fillN(t: string, n: number) {
+  return t.replace("{n}", String(n));
+}
 
 function localInputValue(d: Date) {
   const pad = (n: number) => String(n).padStart(2, "0");
@@ -39,6 +43,7 @@ export function WitnessFlow({
   const [step, setStep] = useState<Step>("consent");
   const [agreed, setAgreed] = useState(false);
   const [a, setA] = useState<Answers>({ siteId: "", observedAt: localInputValue(new Date()), lit: "", smoke: "", smell: "", noise: "" });
+  const [query, setQuery] = useState("");
   const [missing, setMissing] = useState<string[]>([]);
   const [photo, setPhoto] = useState<Blob | null>(null);
   const [voice, setVoice] = useState<Blob | null>(null);
@@ -48,6 +53,7 @@ export function WitnessFlow({
   const recorder = useRef<MediaRecorder | null>(null);
   const voiceSupported = typeof window !== "undefined" && typeof MediaRecorder !== "undefined" && !!navigator.mediaDevices?.getUserMedia;
 
+  const visibleSites = sites.filter((o) => `${o.title} ${o.state} ${o.code}`.toLowerCase().includes(query.trim().toLowerCase()) || o.id === a.siteId);
   const set = (k: keyof Answers, v: string) => { setA((p) => ({ ...p, [k]: v })); setMissing((m) => m.filter((x) => x !== k)); };
 
   async function startRecording() {
@@ -139,15 +145,25 @@ export function WitnessFlow({
 
   return (
     <form onSubmit={submit} noValidate className="max-w-2xl space-y-5">
-      <div className={fieldset}>
-        <label htmlFor="q-siteId" className={legend}>{L("siteLabel")}</label>
+      <fieldset className={fieldset} aria-describedby={missing.includes("siteId") ? "err-siteId" : undefined}>
+        <legend className={legend}>{L("siteLabel")}</legend>
         <p className="mt-1 text-sm text-ink-2">{L("siteHelp")}</p>
-        <select id="q-siteId" value={a.siteId} onChange={(e) => set("siteId", e.target.value)} aria-invalid={missing.includes("siteId")} className="mt-3 min-h-11 w-full rounded-md border border-line-strong bg-surface px-3 text-base">
-          <option value="">{L("sitePlaceholder")}</option>
-          {sites.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
-        </select>
-        {missing.includes("siteId") ? <p className="mt-2 text-sm font-semibold text-error">{L("required")}</p> : null}
-      </div>
+        <label htmlFor="q-site-search" className="sr-only">{L("siteSearch")}</label>
+        <input id="q-site-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={L("siteSearch")} autoComplete="off" className="mt-3 min-h-11 w-full rounded-md border border-line-strong bg-surface px-3 text-base" />
+        <p className="mt-2 text-sm text-ink-2" role="status">{fillN(L("siteCount"), visibleSites.length)}</p>
+        <div id="q-siteId" tabIndex={-1} role="radiogroup" className="mt-2 max-h-72 space-y-2 overflow-y-auto rounded-md pr-1">
+          {visibleSites.length === 0 ? <p className="py-3 text-ink-2">{L("siteNone")}</p> : visibleSites.map((o) => (
+            <label key={o.id} className={opt}>
+              <input type="radio" name="siteId" value={o.id} checked={a.siteId === o.id} onChange={() => set("siteId", o.id)} className="size-5 shrink-0 accent-[var(--color-action)]" />
+              <span className="min-w-0">
+                <span className="block">{o.title}</span>
+                <span className="block text-xs font-normal text-ink-3">{o.state} · {o.code}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+        {missing.includes("siteId") ? <p id="err-siteId" className="mt-2 text-sm font-semibold text-error">{L("required")}</p> : null}
+      </fieldset>
       {radios("lit", LIT)}
       {radios("smoke", SMOKE)}
       {radios("smell", SMELL)}

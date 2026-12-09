@@ -9,7 +9,8 @@ PLACES = [Place("Alpha", 4.80, 7.00, "t"), Place("Beta", 5.50, 6.30, "t")]
 
 
 def test_nearest_place_within_limit() -> None:
-    assert nearest_place(PLACES, 4.85, 7.02, 25.0) == PLACES[0]
+    match = nearest_place(PLACES, 4.85, 7.02, 25.0)
+    assert match is not None and match.place == PLACES[0] and match.km < 10
 
 
 def test_no_name_when_nothing_is_close_enough() -> None:
@@ -28,3 +29,11 @@ def test_geonames_reader_keeps_populated_places_only(tmp_path: Path) -> None:
     path = tmp_path / "NG.txt"
     path.write_text(row.format("P", "PPL") + row.format("H", "STM"), encoding="utf-8")
     assert [p.name for p in load_geonames(path)] == ["Ugborodo"]
+
+
+def test_geonames_list_names_villages() -> None:
+    from flarewitness.gazetteer import load_geonames_list
+
+    places = load_geonames_list(REPO_ROOT / "data/reference/gazetteer/ng_places_geonames.json")
+    names = {p.name for p in places}
+    assert {"Port Harcourt", "Yenagoa", "Bonny"} <= names

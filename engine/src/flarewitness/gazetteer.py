@@ -15,6 +15,7 @@ from flarewitness.model.coverage import haversine_km
 
 NATURAL_EARTH_ID = "natural_earth_populated_places"
 GEONAMES_ID = "geonames_ng"
+GEONAMES_LIST_ID = "geonames_cities500"
 
 
 @dataclass(frozen=True, slots=True)
@@ -23,6 +24,12 @@ class Place:
     lat: float
     lon: float
     source_id: str
+
+
+@dataclass(frozen=True, slots=True)
+class Nearest:
+    place: Place
+    km: float
 
 
 def load_naturalearth(path: Path) -> list[Place]:
@@ -51,10 +58,16 @@ def load_geonames(path: Path) -> list[Place]:
     return places
 
 
-def nearest_place(places: list[Place], lat: float, lon: float, max_km: float) -> Place | None:
-    best: tuple[float, Place] | None = None
+def load_geonames_list(path: Path) -> list[Place]:
+    """Read ``ng_places_geonames.json``: a list of {name, lat, lon} derived from GeoNames."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return [Place(p["name"], p["lat"], p["lon"], GEONAMES_LIST_ID) for p in data]
+
+
+def nearest_place(places: list[Place], lat: float, lon: float, max_km: float) -> Nearest | None:
+    best: Nearest | None = None
     for place in places:
         km = haversine_km(lat, lon, place.lat, place.lon)
-        if km <= max_km and (best is None or km < best[0]):
-            best = (km, place)
-    return best[1] if best else None
+        if km <= max_km and (best is None or km < best.km):
+            best = Nearest(place, km)
+    return best

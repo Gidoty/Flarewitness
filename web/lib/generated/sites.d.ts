@@ -20,6 +20,10 @@ export type LastDetectedMonth = string;
 export type Lat = number;
 export type Lon = number;
 export type NearestPlace = string | null;
+/**
+ * Distance to the named place, rounded to whole kilometres.
+ */
+export type NearestPlaceKm = number | null;
 export type NearestPlaceSourceId = string | null;
 export type OfficialSourceId = string | null;
 /**
@@ -47,6 +51,7 @@ export interface Site {
   lat: Lat;
   lon: Lon;
   nearest_place: NearestPlace;
+  nearest_place_km?: NearestPlaceKm;
   nearest_place_source_id: NearestPlaceSourceId;
   official_source_id: OfficialSourceId;
   operator_name: OperatorName;

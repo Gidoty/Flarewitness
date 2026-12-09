@@ -9,6 +9,7 @@ import Link from "next/link";
 import { localePath } from "@/lib/locale-path";
 import { Explorer } from "@/components/map/explorer";
 import { loadDataMode, loadOverview } from "@/lib/data";
+import { siteName } from "@/lib/site-name";
 
 export default async function HomePage({
   params,
@@ -76,8 +77,8 @@ export default async function HomePage({
                 mode={mode}
                 sites={overview.sites.map(({ site, status, rate }) => ({
                   id: site.site_id,
-                  title: site.nearest_place ? s("nearPlace", { place: site.nearest_place }) : s("title", { id: site.site_id }),
-                  code: site.nearest_place ? site.site_id : null, lat: site.lat, lon: site.lon, state: m(`state.${site.state}`), status,
+                  title: siteName(site, s, m).title,
+                  code: site.site_id, lat: site.lat, lon: site.lon, state: m(`state.${site.state}`), status,
                   statusLabel: st(`${status}.label`), rate, href: localePath(locale, `/sites/${site.site_id}`),
                 }))}
                 labels={{

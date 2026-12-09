@@ -1,13 +1,13 @@
 # Gazetteer: place names for flare sites
 
-`ne_populated_places_nigeria.geojson` holds the 68 Nigerian features of Natural Earth "Populated Places"
-(1:10m, simple), via the `nvkelso/natural-earth-vector` repository. Public domain.
-Retrieved 8 December 2026. Columns kept: name, state (adm1name), pop_max.
+Place names come from the first of these files that exists:
 
-Limit: this is a short list of towns, not villages. Only 8 places fall inside the Rivers and Bayelsa region
-(Port Harcourt, Warri, Sapele, Aba, Owerri, Umuahia, Orlu, Opobo). A site gets a place name only when one of
-them is within `place_max_km` (25 km, see `params.py`). Every other site is shown by its site code.
+1. `NG.txt`: the GeoNames Nigeria dump (owner download, optional).
+2. `ng_places_geonames.json`: 929 Nigerian populated places (towns and villages with at least 500 people).
+   Taken from the GeoNames-derived `cities.json` list (`lutangar/cities.json`), country code NG, retrieved 9 December 2026.
+   Licence: GeoNames data is CC BY 4.0. Credit: "Place names: GeoNames (geonames.org), CC BY 4.0".
+   About 100 of the places fall inside the Rivers and Bayelsa region. Places smaller than 500 people are missing.
+3. `ne_populated_places_nigeria.geojson`: 68 Nigerian towns from Natural Earth (public domain), kept as a fallback.
 
-Village-level names need the GeoNames Nigeria file (`NG.txt`, CC BY 4.0, https://download.geonames.org/export/dump/NG.zip).
-The build machine could not reach GeoNames, so the owner needs to download it and place it at
-`data/reference/gazetteer/NG.txt`. `flarewitness.gazetteer.load_geonames` reads it and the pipeline prefers it.
+A site gets a name only when a place from the file in use lies within `place_max_km` (40 km, see `params.py`).
+Names are not checked by hand. A site that is far from every listed place keeps its site code.

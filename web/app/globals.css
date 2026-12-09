@@ -186,3 +186,6 @@
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='380' height='260'%3E%3Ctext x='190' y='140' text-anchor='middle' font-family='Inter, Arial, sans-serif' font-weight='700' font-size='46' letter-spacing='4' fill='%231c2430' fill-opacity='0.11' transform='rotate(-28 190 130)'%3ETEST DATA%3C/text%3E%3C/svg%3E");
   background-repeat: repeat;
 }
+
+/* The header is sticky: keep focused and anchored elements clear of it (WCAG 2.2 focus not obscured). */
+html { scroll-padding-top: 5.5rem; }

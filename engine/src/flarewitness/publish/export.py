@@ -21,7 +21,7 @@ from flarewitness.contract import (
     Source,
     SourcesFile,
 )
-from flarewitness.gazetteer import Place
+from flarewitness.gazetteer import Nearest
 from flarewitness.policy import notice_for
 from flarewitness.sites.catalogue import CatalogueSite
 
@@ -50,7 +50,7 @@ def export_all(
     git_sha: str | None,
     rerun_command: str,
     primary_source_id: str,
-    places: Mapping[str, Place] | None = None,
+    places: Mapping[str, Nearest] | None = None,
 ) -> list[Path]:
     if is_test and "published" in out_dir.resolve().parts and "demo" not in out_dir.resolve().parts:
         raise ExportError("test data must never be written to a published directory")
@@ -80,17 +80,18 @@ def export_all(
         _write(path, SiteSeriesFile(**envelope, site_id=s.site_id, months=ms))
         written.append(path)
 
-    place_of: Mapping[str, Place] = places or {}
+    place_of: Mapping[str, Nearest] = places or {}
     public_sites = [
         Site(
             site_id=s.site_id,
             lat=s.lat,
             lon=s.lon,
             state=s.state,
-            nearest_place=place_of[s.site_id].name if s.site_id in place_of else None,
-            nearest_place_source_id=place_of[s.site_id].source_id
-            if s.site_id in place_of
-            else None,
+            nearest_place=place_of[s.site_id].place.name if s.site_id in place_of else None,
+            nearest_place_source_id=(
+                place_of[s.site_id].place.source_id if s.site_id in place_of else None
+            ),
+            nearest_place_km=round(place_of[s.site_id].km) if s.site_id in place_of else None,
             operator_name=None,
             facility_name=None,
             official_source_id=None,

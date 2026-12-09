@@ -169,13 +169,14 @@
     "statusDescriptionLabel": "What this means",
     "nearPlace": "Near {place}",
     "siteCode": "Site code {id}",
-    "placeSource": "Place name: {source}. The nearest town within {km} km, so the site may be some distance from it.",
+    "placeSource": "Place name: {source}. The nearest listed place, about {distance} km from the site.",
     "testWitness": "Test data: these witness reports are synthetic.",
     "witnessCounts": "{n} reports in {month}",
     "witnessUnlit": "{n} described an unlit flare",
     "witnessSmell": "{n} reported a smell",
     "witnessSmoke": "{n} reported black smoke",
-    "witnessLoud": "{n} reported unusual noise"
+    "witnessLoud": "{n} reported unusual noise",
+    "stateAndPosition": "{state}, {lat}°N {lon}°E"
   },
   "witness": {
     "title": "Report wetin you see for flare",
@@ -251,7 +252,10 @@
     "doneBody": "People for FlareWitness go check am before e count. Nobody go call you.",
     "doneTest": "Dis site dey show test data, so we save your report as test report and e no go count.",
     "another": "Send another report",
-    "noSites": "No flare site dey published yet, so reports no fit go."
+    "noSites": "No flare site dey published yet, so reports no fit go.",
+    "siteSearch": "Search by town, village, state or code",
+    "siteNone": "No site match wetin you search.",
+    "siteCount": "{n} sites"
   },
   "privacyPage": {
     "title": "Privacy notice",

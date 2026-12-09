@@ -41,6 +41,19 @@
           ],
           "title": "Nearest Place"
         },
+        "nearest_place_km": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Distance to the named place, rounded to whole kilometres.",
+          "title": "Nearest Place Km"
+        },
         "nearest_place_source_id": {
           "anyOf": [
             {

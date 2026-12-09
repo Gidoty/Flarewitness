@@ -1,0 +1,84 @@
+# Moderation of witness reports
+
+The consent screen tells witnesses that "people at FlareWitness check each report before it counts". This file says
+what that means in practice. Items marked **Owner to confirm** are decisions only the project owner can make. Until they
+are confirmed, the consent wording is a promise the project has not yet staffed, so do not launch the witness form
+publicly before section 1 is filled in.
+
+## 1. Who reviews (Owner to confirm)
+
+| Role | Who | Notes |
+|---|---|---|
+| Reviewer | _name or handle, to be filled in_ | Needs Supabase dashboard access (service role). Records a short handle such as `rev-ada`, never a real name. |
+| Second reviewer (backup, and for disputed cases) | _to be filled in_ | At least two people, so no report is accepted or rejected by someone with a stake in the site. |
+
+Reviewers must not work for, or be paid by, an operator named in published data. A reviewer who lives near a site may review
+it only with a second reviewer's agreement.
+
+## 2. What a reviewer sees
+
+The `witness_reports` table, status `pending`. Each row has the chosen site, the observed time, the five answers, the
+language, and paths to an optional photo and voice note. There is no name, phone number, account or location. Media files
+are in the private `witness-media` bucket and are opened with short-lived signed links from the Supabase dashboard.
+
+## 3. Decision rules
+
+Accept (`status = 'accepted'`, `review_reason = 'ok'`) when the report is plausible and safe to count:
+- the site is a published site, and the time is within 60 days (the form already enforces both);
+- the answers are consistent (for example, not "burning" with "no flame" noted in a voice note);
+- any media shows a flare, the sky or the surroundings only.
+
+Reject (`status = 'rejected'`) with one reason:
+- `spam`: repeated, automated or nonsense input;
+- `wrong_site`: media or voice note clearly concerns another place;
+- `implausible`: contradicts itself or physical reality;
+- `duplicate`: the same event reported again by the same person (look for the same time, site and answers);
+- `identifies_person`: media shows a face, or a voice note says a name or phone number;
+- `unsafe_media`: media shows something harmful or illegal, or could put the sender at risk;
+- `other`: explain in the team log, never in the database.
+
+A report that identifies a person is rejected, and its media file is deleted from storage the same day. It is not shown or
+forwarded to anyone.
+
+## 4. Counting rules the reviewer does not control
+
+- Only `accepted`, non-test reports are counted. Test reports (`is_test = true`) are never counted.
+- A public count appears only when a site and month have at least 3 accepted reports (database view `witness_site_month`).
+- A satellite drop is marked corroborated only with at least 2 accepted reports of an unlit flare in that month.
+- Reports are anonymous, so reviewers cannot tell whether two reports come from one person. The corroboration rule is therefore
+  an indication, not proof of independent witnesses. The About page says so.
+
+## 5. How to review (current tooling)
+
+There is no review screen yet. Until one is built, reviewers use the Supabase SQL editor with the service role:
+
+```sql
+-- the queue, oldest first
+select id, site_id, observed_at, lit, smoke, smell, noise, photo_path, voice_path, lang
+from witness_reports where status = 'pending' and not is_test order by received_at;
+
+-- decide one report (the database refuses an incomplete decision)
+update witness_reports
+set status = 'accepted', reviewed_at = now(), reviewer = 'rev-ada', review_reason = 'ok'
+where id = '<report id>';
+```
+
+The database check `review_fields_together` makes sure every decision records the time, the reviewer handle and a reason.
+
+## 6. Timing and records (Owner to confirm)
+
+Proposed: review within 3 working days; report the oldest pending report age in the weekly project note. Decisions are
+kept as long as the report is kept. The retention period is not yet set (see the privacy notice).
+
+## 7. Problems and takedown
+
+- Anyone who finds a report that identifies them can write to the contact address that will be added to the privacy notice.
+  Reports are anonymous, so the sender must describe the site, date and answers so the reviewer can find it. The reviewer
+  then rejects it with `identifies_person` and deletes the media.
+- A suspected flood of fake reports: the throttle limits each connection to 10 reports an hour. If that is not enough, set
+  the Vercel environment variable `WITNESS_THROTTLE_SALT` to a new value and tighten the limit in code. Review is manual, so
+  a flood only delays reports and never changes public counts.
+
+## 8. Reports made while data is synthetic
+
+While the site shows test data, `/api/witness` stores every report as a test report. Reviewers ignore them.

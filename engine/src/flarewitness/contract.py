@@ -87,6 +87,9 @@ class Site(_Model):
     state: Literal["Rivers", "Bayelsa"]
     nearest_place: str | None
     nearest_place_source_id: str | None
+    nearest_place_km: int | None = Field(
+        default=None, description="Distance to the named place, rounded to whole kilometres."
+    )
     operator_name: str | None = Field(
         description="Only where an official public dataset names this exact site."
     )

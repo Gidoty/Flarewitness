@@ -13,9 +13,11 @@ from flarewitness.boundaries import Boundaries
 from flarewitness.contract import InputFile, Source
 from flarewitness.gazetteer import (
     GEONAMES_ID,
+    GEONAMES_LIST_ID,
     NATURAL_EARTH_ID,
-    Place,
+    Nearest,
     load_geonames,
+    load_geonames_list,
     load_naturalearth,
     nearest_place,
 )
@@ -168,10 +170,11 @@ def run(
 
 def _places_for(
     sites: Sequence[CatalogueSite], gazetteer_dir: Path | None, params: Parameters
-) -> tuple[dict[str, Place], list[Source]]:
+) -> tuple[dict[str, Nearest], list[Source]]:
     """Attach the nearest gazetteer place to each site. GeoNames is used when its file exists."""
     directory = gazetteer_dir or REPO_ROOT / "data" / "reference" / "gazetteer"
     geonames = directory / "NG.txt"
+    geonames_list = directory / "ng_places_geonames.json"
     naturalearth = directory / "ne_populated_places_nigeria.geojson"
     if geonames.exists():
         places, source = (
@@ -180,6 +183,20 @@ def _places_for(
                 id=GEONAMES_ID,
                 name="GeoNames, Nigeria populated places",
                 publisher="GeoNames",
+                url="https://www.geonames.org/",
+                licence="CC BY 4.0",
+                detail_level="standard",
+                retrieved_at=None,
+                input_files=[],
+            ),
+        )
+    elif geonames_list.exists():
+        places, source = (
+            load_geonames_list(geonames_list),
+            Source(
+                id=GEONAMES_LIST_ID,
+                name="GeoNames, Nigerian places with 500 or more people (CC BY 4.0)",
+                publisher="GeoNames (geonames.org)",
                 url="https://www.geonames.org/",
                 licence="CC BY 4.0",
                 detail_level="standard",
@@ -203,9 +220,9 @@ def _places_for(
         )
     else:
         return {}, []
-    found: dict[str, Place] = {}
+    found: dict[str, Nearest] = {}
     for s in sites:
-        place = nearest_place(places, s.lat, s.lon, params.place_max_km)
-        if place:
-            found[s.site_id] = place
+        match = nearest_place(places, s.lat, s.lon, params.place_max_km)
+        if match:
+            found[s.site_id] = match
     return found, [source]

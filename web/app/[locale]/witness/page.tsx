@@ -3,10 +3,12 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Notice } from "@/components/ui/notice";
 import { WitnessFlow, type SiteOption, type WitnessLabels } from "@/components/witness/witness-flow";
+import en from "@/messages/en.json";
 import { loadDataMode, loadOverview } from "@/lib/data";
 import { localePath } from "@/lib/locale-path";
+import { siteName } from "@/lib/site-name";
 
-const WITNESS_KEYS = ["title", "lede", "consentTitle", "consentDraft", "consentIntro", "consentCollect", "consentNot", "consentPhoto", "consentUse", "consentCannot", "consentCheck", "consentLink", "consentContinue", "siteLabel", "siteHelp", "sitePlaceholder", "whenLabel", "whenHelp", "litLabel", "lit", "smokeLabel", "smoke", "smellLabel", "smell", "noiseLabel", "noise", "photoLabel", "photoHelp", "photoRemove", "photoAdd", "voiceLabel", "voiceHelp", "voiceStart", "voiceStop", "voiceRecording", "voiceRemove", "voiceUnsupported", "required", "submit", "submitting", "back", "errorTitle", "errors", "doneTitle", "doneBody", "doneTest", "another", "noSites"];
+const WITNESS_KEYS = Object.keys(en.witness);
 
 export const metadata: Metadata = { title: "Report a flare", description: "Tell us what you see, smell and hear near a gas flare. Anonymous, no account." };
 
@@ -20,12 +22,11 @@ export default async function WitnessPage({ params }: { params: Promise<{ locale
   const mode = await loadDataMode();
 
   const sites: SiteOption[] = (overview?.sites ?? [])
-    .map(({ site }) => ({
-      id: site.site_id,
-      state: site.state,
-      label: `${site.nearest_place ? s("nearPlace", { place: site.nearest_place }) : s("title", { id: site.site_id })} (${site.site_id}, ${m(`state.${site.state}`)})`,
-    }))
-    .sort((x, y) => x.label.localeCompare(y.label));
+    .map(({ site }) => {
+      const { title, code } = siteName(site, s, m);
+      return { id: site.site_id, title, code, state: m(`state.${site.state}`) };
+    })
+    .sort((x, y) => x.title.localeCompare(y.title));
 
   const labels = Object.fromEntries(WITNESS_KEYS.map((k) => [k, t.raw(k)])) as WitnessLabels;
 

@@ -8,11 +8,11 @@ import { StatusMark } from "@/components/ui/marks";
 import { Notice } from "@/components/ui/notice";
 import { SourceNotice } from "@/components/ui/source-notice";
 import { TestWatermark } from "@/components/ui/test-watermark";
-import { PARAMETERS } from "@/lib/generated/parameters";
 import { loadSite, loadSiteIds, loadSourceName, statusOf } from "@/lib/data";
 import { routing } from "@/i18n/routing";
 import { localePath } from "@/lib/locale-path";
 import { monthStatus } from "@/lib/status";
+import { siteName } from "@/lib/site-name";
 
 export async function generateStaticParams() {
   const ids = await loadSiteIds();
@@ -73,12 +73,12 @@ export default async function SitePage({ params }: { params: Promise<{ locale: s
       ) : null}
 
       <header className="mt-6 max-w-3xl">
-        <h1 className="text-3xl">{site.nearest_place ? t("nearPlace", { place: site.nearest_place }) : fill(t("title"), { id: site.site_id })}</h1>
-        {site.nearest_place ? <p className="mt-1 text-sm text-ink-3">{fill(t("siteCode"), { id: site.site_id })}</p> : null}
+        <h1 className="text-3xl">{siteName(site, t, m).title}</h1>
+        <p className="mt-1 text-sm text-ink-3">{fill(t("siteCode"), { id: site.site_id })}</p>
         <p className="mt-2 text-lg text-ink-2">
           {m(`state.${site.state}`)}. {site.lat.toFixed(2)}°N, {site.lon.toFixed(2)}°E.
         </p>
-        <p className="mt-1 text-sm text-ink-3">{t("position")}{site.nearest_place ? ` ${t("placeSource", { source: placeSource ?? "gazetteer", km: PARAMETERS.place_max_km })}` : ` ${t("placeUnknown")}.`}</p>
+        <p className="mt-1 text-sm text-ink-3">{t("position")}{site.nearest_place ? ` ${t("placeSource", { source: placeSource ?? "gazetteer", distance: site.nearest_place_km ?? 0 })}` : ` ${t("placeUnknown")}.`}</p>
       </header>
 
       <Notice variant="estimate" className="mt-6 max-w-3xl" title={e("label")}>

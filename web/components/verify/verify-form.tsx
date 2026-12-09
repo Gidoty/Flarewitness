@@ -76,7 +76,7 @@ function Found({ r }: { r: Extract<Result, { kind: "found" }> }) {
   const e = r.entry;
   const rows: [string, string][] = [
     ["Site code", e.site_id],
-    ["Month", e.month],
+    ["Packet month", e.month],
     ["Model version", e.model_version],
     ["Logged at (UTC)", e.logged_at],
     ["Log entry number", String(e.seq)],

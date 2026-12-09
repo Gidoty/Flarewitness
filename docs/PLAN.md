@@ -1,5 +1,8 @@
 # FlareWitness: build proposal
 
+> **Superseded in part (9 December 2026).** EOG ruled that monthly aggregation is not allowed. Sections below that describe monthly series, rates, intervals and monthly packets are replaced by the nightly design in `docs/METHOD.md` and Amendment 3 in `CLAUDE.md`. They are kept as the record of the approved plan.
+
+
 Status: **approved 7 December 2026, in build.** Amended 8 December 2026 for the VIIRS Nightfire Academic Licence (see the box below and `CLAUDE.md` Amendment 2).
 Date: Monday 7 December 2026. Live deadline: Monday 14 December 2026 (8 calendar days including today).
 

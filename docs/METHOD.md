@@ -4,20 +4,42 @@ The public text is the About and method page (`web/app/[locale]/about/page.tsx`)
 technical version for people reading the repository. Parameter values are generated from
 `engine/src/flarewitness/params.py`, so the page and the engine cannot disagree.
 
+## EOG reply (9 December 2026)
+
+EOG ruled that monthly aggregation is not allowed and that nightly data may be published in a non-downloadable
+format. The product therefore has no monthly VNF figures. Each night is shown on its own, as a picture drawn on the server.
+
 ## Pipeline
 
 1. Read EOG ezCSV nightly files (internal only). Keep detections inside Rivers and Bayelsa, at or above the flare temperature floor when a temperature is given.
-2. Build a site catalogue: cluster detections, keep locations with at least `site_min_detection_nights` detection nights, snap centroids to 0.01 degrees.
-3. For each site and night, label the night `detected`, `quiet` or `unobserved`. A non-detected night is `quiet` (observable) only if at least `neighbour_detect_share` of at least `neighbour_min_sites` sites within `neighbour_radius_km` were detected.
-4. For each site and month, rate = detected / (detected + quiet), with a 95% Wilson interval. Publish only months with at least `min_file_nights_per_month` nights of files and `min_observable_nights` observable nights.
-5. Baseline = trailing `baseline_months` months with at least `baseline_min_observable_nights` observable nights. Flag `unusual_drop` when the month's upper bound is below the baseline's lower bound.
-6. Corroboration needs at least `corroboration_min_unlit_reports` unlit witness reports at the site in the month. Public witness counts below `public_min_cell` are hidden.
-7. Discrepancy level is `no_operator_figure` when no official operator figure exists, and `comparison_withheld` for years where the licence blocks volume output (`policy.py`).
+2. Build a site catalogue: cluster detections, keep locations with at least `site_min_detection_nights` detection nights, snap centroids to 0.01 degrees. Nights before a site's first detection are `not_observable` for that site.
+3. Label every site-night with one of three states:
+   - `detected`: a detection at the site.
+   - `not_detected`: no detection on a night that counts as observable. A night is observable only if at least `neighbour_detect_share` of at least `neighbour_min_sites` sites within `neighbour_radius_km` were detected (a cloud and coverage proxy).
+   - `not_observable`: no file that night, or the proxy says cloud or no pass.
+4. Run: count the trailing consecutive `not_detected` nights, skipping `not_observable` nights. `detected` ends the run.
+5. Baseline: the `baseline_nights` calendar nights before the run. The site counts as "usually burning" if it has at least `baseline_min_observable` observable nights there and was detected on at least `baseline_min_detect_share` of them.
+6. Status:
+   - `drop`: run of at least N = `run_min_nights` (7) observable nights, baseline shows usual burning, latest observable night is within `stale_nights` of the data date.
+   - `corroborated`: a `drop` plus at least `corroboration_min_unlit_reports` witness reports of an unlit flare inside the run window (raw counts).
+   - `normal`: usually burning, run below N.
+   - `none`: not enough observable nights to judge. This is the neutral class.
+7. Timeline: the last `timeline_nights` (91) nights, drawn as a picture. Witness reports are placed on the same nights, only for sites with at least `public_min_cell` reports in the window.
+8. Discrepancy level is `no_operator_figure` when no official operator figure exists, and `comparison_withheld` for years where the licence blocks volume output (`policy.py`).
+
+Why N = 7: if a burning site is missed on a given observable night with probability 0.1, seven in a row happens about 1 time in 10 million nights. At 0.3 it is about 1 in 4,500, if nights are independent. Nights are not fully independent (one cloud system can cover several), which is why a flag is an estimate and never a finding of fact.
+
+## Where nightly values live
+
+`web/server-data` (server only, never under `public/`). The browser receives PNG images from `/api/img/timeline/[siteId]` and
+`/api/img/map`. No route returns JSON or CSV with VNF values. `web/tests/no-vnf-in-browser.test.ts` and
+`scripts/check-no-raw-data.sh` check this.
 
 ## Licence guards
 
-`engine/src/flarewitness/policy.py` enforces the Academic Licence: monthly output only, no raw records, no volume or CO2 for
-the current or previous year unless EOG has published that year. The data contract rejects violating files.
+`engine/src/flarewitness/policy.py` enforces the Academic Licence and the EOG reply: no monthly aggregation, no raw records, no volume or CO2 for
+the current or previous year unless EOG has published that year. The data contract rejects violating files, and export and packet
+builds assert that no VNF-derived key reaches a public file or a zip.
 
 ## Limits
 

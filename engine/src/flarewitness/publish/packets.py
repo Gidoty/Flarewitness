@@ -149,7 +149,7 @@ def _draw_timeline(c: Canvas, data: SiteNightsFile, x: float, top: float, cell: 
                 for k in range(-3, 4):
                     c.line(cx + pad + k * 5, y + pad, cx + pad + k * 5 + w, y + pad + w)
                 c.restoreState()
-            if run_start is not None and run_start <= day <= last and state != "not_observable":
+            if run_start is not None and run_start <= day <= last:
                 c.setStrokeColorRGB(0.37, 0.16, 0.55)
                 c.setLineWidth(2)
                 c.rect(cx + 0.4, y + 0.4, cell - 0.8, cell - 0.8, stroke=1, fill=0)

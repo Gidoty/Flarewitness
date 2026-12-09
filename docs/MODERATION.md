@@ -44,7 +44,7 @@ forwarded to anyone.
 
 - Only `accepted`, non-test reports are counted. Test reports (`is_test = true`) are never counted.
 - A public count appears only when a site and month have at least 3 accepted reports (database view `witness_site_month`).
-- A satellite drop is marked corroborated only with at least 2 accepted reports of an unlit flare in that month.
+- A satellite drop is marked corroborated only with at least 2 accepted reports of an unlit flare inside the run window.
 - Reports are anonymous, so reviewers cannot tell whether two reports come from one person. The corroboration rule is therefore
   an indication, not proof of independent witnesses. The About page says so.
 

@@ -2,7 +2,7 @@
 
 | Source | Role | Detail level | What we publish from it | Status |
 |---|---|---|---|---|
-| VIIRS Nightfire, Earth Observation Group, Payne Institute, Colorado School of Mines (ezCSV files) | Primary satellite source | Standard | Derived **monthly** per-site detection counts, rates, intervals and flags. No volumes for the current or previous year. Never raw records. | Full access applied for. Only ezCSV downloads available. Used under the VNF Academic Licence (26 January 2026), rules below. |
+| VIIRS Nightfire, Earth Observation Group, Payne Institute, Colorado School of Mines (ezCSV files) | Primary satellite source | Standard | Per-site status flags and, as server-rendered images only, a nightly timeline and map status. No monthly aggregates. No volumes for the current or previous year. Never raw records or machine-readable nightly values. | Full access applied for. Only ezCSV downloads available. Used under the VNF Academic Licence (26 January 2026), rules below. |
 | NASA VIIRS near-real-time active fire (FIRMS), Earthdata Login | Fallback only | **Lower detail** | Detection frequency only. No temperature or volume. Labelled "Lower-detail source" wherever shown. | Not yet integrated. NASA products may mask persistent static heat sources, so flare coverage must be tested on a real pull first. |
 | Operator and regulator figures | Comparison | n/a | Only figures from official public documents, each with source URL, page and retrieval date | None added yet. The owner will supply official sources. Nothing is estimated or invented. |
 
@@ -20,9 +20,9 @@ Enforced in code by `engine/src/flarewitness/policy.py` and tested in `engine/te
 | # | Rule | How we apply it |
 |---|---|---|
 | 1 | No flared gas volume or CO2 estimates for the current or previous year unless EOG has published that year at https://eogdata.mines.edu/products/vnf/global_gas_flare.html | Volume output is off by default (`PUBLISH_VOLUME = False`). A year is eligible only if it is older than the previous year, or it is listed in `EOG_PUBLISHED_YEARS` after someone has checked the EOG page and recorded the date. Today that set is empty. The discrepancy score depends on a volume estimate, so it follows the same rule: for 2025 and 2026 the map shows detection-based status only. |
-| 2 | No temporal profile shorter than weekly | Monthly only. The data contract has no field finer than a month. Nightly data stays inside the engine and is never written to `data/published/` or into packets. |
-| 3 | No raw VNF records in machine-readable or bulk-downloadable form | Only derived monthly aggregates are published. `scripts/check-no-raw-data.sh` blocks raw files and Nightfire columns. Packets hold monthly figures and raw-file hashes only. |
-| 4 | Every chart, map and packet carries the notice below | Every published JSON file carries it in `licence_notice` (the schema fixes the exact text). The web footer shows the full notice. Charts and maps show it beneath them (short form where space is tight). Packets print it on the PDF and include it in `README.txt`. |
+| 2 | No temporal profile shorter than weekly (as first read) | **Superseded by the EOG reply of 9 December 2026**: monthly aggregation is not allowed. Nightly states are kept in a server-only tree (`web/server-data`) and shown only as PNG images. They are never written to `data/published/`, `web/public` or packets (other than inside the PDF). |
+| 3 | No raw VNF records in machine-readable or bulk-downloadable form | No VNF-derived values are served as data. `scripts/check-no-raw-data.sh` blocks raw files, Nightfire columns and tracked non-test server data. Packet zips hold witness counts, method, parameters and hashes. The PDF alone carries the timeline. |
+| 4 | Every chart, map and packet carries the notice below | Every published JSON file carries it in `licence_notice` (the schema fixes the exact text). Every timeline and map image has it drawn in. The web footer shows the full notice. Charts and maps show it beneath them (short form where space is tight). Packets print it on the PDF and include it in `README.txt`. |
 | 5 | No implied endorsement | FlareWitness is independent. The footer says so. EOG and Colorado School of Mines are named only to credit the source. |
 | 6 | Cite Elvidge et al. (2013) and (2016) on the About page | See below. |
 
@@ -37,4 +37,6 @@ Source: VIIRS Nightfire, Colorado School of Mines.
 - Elvidge, C. D., et al. (2013). VIIRS Nightfire: Satellite Pyrometry at Night. *Remote Sensing*, 5(9), 4423-4449.
 - Elvidge, C. D., et al. (2016). Methods for Global Survey of Natural Gas Flaring from Visible Infrared Imaging Radiometer Suite Data. *Energies*, 9(1), 14.
 
-**Open question for the owner.** The licence permits derived monthly aggregates. We have not read the licence text. Please confirm that our use qualifies, and whether releasing those aggregates under CC BY 4.0 (which allows commercial reuse) is permitted.
+**EOG reply, 9 December 2026.** "Monthly aggregation is not allowed. Nightly data is okay to publish but in a non-downloadable format." The product now follows this (see `docs/METHOD.md`).
+
+**Still open for the owner.** Confirm in writing that picture-only nightly display, and the run-based flags derived from it, are within the permission. Also confirm whether releasing our derived flags under CC BY 4.0 is permitted. Until then `DATA_LICENCE.md` says derived data is subject to the VNF Academic Licence.

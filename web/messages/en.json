@@ -176,7 +176,11 @@
     "witnessSmell": "{n} reported a smell",
     "witnessSmoke": "{n} reported black smoke",
     "witnessLoud": "{n} reported unusual noise",
-    "stateAndPosition": "{state}, {lat}°N {lon}°E"
+    "stateAndPosition": "{state}, {lat}°N {lon}°E",
+    "packetTitle": "Evidence packet",
+    "packetBody": "A one-page PDF and the monthly data behind it, in one zip file. Anyone can check later that the file has not been changed.",
+    "packetButton": "Download packet, {month}",
+    "packetVerify": "Check a packet you received"
   },
   "witness": {
     "title": "Report what you see at a flare",

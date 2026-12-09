@@ -289,3 +289,24 @@ def write_packets(published_dir: Path, params: Parameters) -> list[PacketInfo]:
         json.dumps(index, sort_keys=True, indent=1) + "\n", encoding="utf-8"
     )
     return infos
+
+
+def log_sql(index_path: Path) -> str:
+    """SQL that appends every packet in ``index.json`` to the public hash log.
+
+    The log is append only and chained in the database. Run this only for packets you intend to
+    keep:
+    a logged hash can never be removed. Rows already logged are skipped.
+    """
+    index = json.loads(index_path.read_text(encoding="utf-8"))
+    is_test = "true" if index["is_test_data"] else "false"
+    rows = ",\n".join(
+        f"  ('{p['sha256']}', '{p['site_id']}', '{p['month']}', "
+        f"'{index['model_version']}', {is_test})"
+        for p in index["packets"]
+    )
+    return (
+        "insert into public.hash_log (sha256, site_id, month, model_version, is_test)\n"
+        f"values\n{rows}\n"
+        "on conflict (sha256) do nothing;"
+    )

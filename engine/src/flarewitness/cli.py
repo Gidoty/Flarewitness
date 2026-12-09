@@ -18,6 +18,7 @@ from flarewitness.outline import write_outline_ts
 from flarewitness.params import Parameters
 from flarewitness.pipeline import PipelineError, run
 from flarewitness.policy import LICENCE_NOTICE, LICENCE_NOTICE_SHORT, SYNTHETIC_NOTICE
+from flarewitness.publish.packets import log_sql
 from flarewitness.sites.catalogue import CatalogueSite
 from flarewitness.synthetic import generate_synthetic_ezcsv, sample_points_in
 
@@ -67,6 +68,8 @@ def main(argv: list[str] | None = None) -> int:
     runp = sub.add_parser("run", help="Ingest raw ezCSV files and write public JSON")
     runp.add_argument("--raw", type=Path, default=REPO_ROOT / "data" / "raw")
     runp.add_argument("--out", type=Path, default=REPO_ROOT / "data" / "published")
+    logp = sub.add_parser("log-sql", help="Print SQL that appends packet hashes to the public log")
+    logp.add_argument("index", type=Path, help="Path to packets/index.json")
     sub.add_parser("demo-run", help="Run the whole pipeline on SYNTHETIC data (Test data)")
     inspect = sub.add_parser("inspect", help="Read ezCSV files and print a per-file report")
     inspect.add_argument("directory", type=Path)
@@ -133,6 +136,8 @@ def main(argv: list[str] | None = None) -> int:
             f"{summary.site_months} site-months, {summary.unusual_drop} unusual drops, "
             f"{summary.corroborated} corroborated. Wrote {summary.out_dir}"
         )
+    elif args.command == "log-sql":
+        print(log_sql(args.index))
     elif args.command == "inspect":
         try:
             count = 0

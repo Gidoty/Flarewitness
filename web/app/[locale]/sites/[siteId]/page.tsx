@@ -1,4 +1,4 @@
-import { ArrowLeft, Users, FileText, Scale } from "lucide-react";
+import { ArrowLeft, Users, FileText, Scale, Download } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -100,6 +100,23 @@ export default async function SitePage({ params }: { params: Promise<{ locale: s
               </p>
             ) : null}
           </div>
+        </div>
+      </section>
+
+
+      <section aria-labelledby="packet" className="mt-8 max-w-3xl rounded-md border border-line bg-surface p-5">
+        <h2 id="packet" className="flex items-center gap-2 text-lg"><Download aria-hidden className="size-5" />{t("packetTitle")}</h2>
+        <p className="mt-2 text-ink-2">{t("packetBody")}</p>
+        <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
+          <a
+            href={`/data/packets/${siteId}/${asOf}.zip`}
+            download
+            className="inline-flex min-h-11 items-center gap-2 rounded-md bg-ink px-4 font-semibold text-surface"
+          >
+            <Download aria-hidden className="size-4" />
+            {fill(t("packetButton"), { month: longMonth(asOf) })}
+          </a>
+          <Link className="inline-flex min-h-11 items-center underline underline-offset-2" href={localePath(locale, "/verify")}>{t("packetVerify")}</Link>
         </div>
       </section>
 

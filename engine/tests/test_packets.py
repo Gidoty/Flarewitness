@@ -68,3 +68,13 @@ def test_packet_holds_monthly_values_only(raw_dir: Path, tmp_path: Path) -> None
         )
     for banned in ("temp_k", "radiant_heat", "date_mscan", "nightly"):
         assert banned not in text
+
+
+def test_log_sql_lists_every_packet_and_skips_duplicates(raw_dir: Path, tmp_path: Path) -> None:
+    from flarewitness.publish.packets import log_sql
+
+    out = tmp_path / "demo" / "published"
+    _make(raw_dir, out)
+    sql = log_sql(out / "packets" / "index.json")
+    assert sql.count("', true)") == 12
+    assert "on conflict (sha256) do nothing" in sql

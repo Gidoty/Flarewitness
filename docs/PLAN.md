@@ -141,7 +141,7 @@ Not stored: IP address, device identifiers, name, phone number, raw GPS. The pho
 `seq bigserial`, `sha256 char(64) unique`, `kind` (`packet`), `site_id`, `month`, `model_version`, `logged_at default now()`, `prev_entry_hash`, `entry_hash`.
 `entry_hash = SHA-256(seq, sha256, kind, site_id, month, model_version, logged_at, prev_entry_hash)`. Triggers reject UPDATE, DELETE and TRUNCATE. Public SELECT. Insert is server-only. The full log is also exported to `data/published/hash_log.ndjson` in git, so anyone can compare the database against an independent copy.
 
-**`witness_site_month`** (view, public): counts per site and month, with any cell under 3 reports returned as "fewer than 3". Photos, voice notes and individual rows are never public in this prototype.
+**`witness_site_month`** (view, public): counts per site and month, with every count under 3 hidden (the total and each sub-count). Photos, voice notes and individual rows are never public in this prototype.
 
 Private storage bucket `witness-media` for photos and voice notes (no public URLs).
 

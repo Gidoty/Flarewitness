@@ -7,4 +7,4 @@ client-supplied hash values ignored, update blocked.
 
 Known advisor findings, all intended:
 - `witness_cohorts`, `witness_reports`, `submission_throttle`: RLS on with no policy, so the public API cannot touch them.
-- `witness_site_month`: security definer view on purpose. It returns only counts for cells of 3 or more accepted, non-test reports.
+- `witness_site_month`: security definer view on purpose. It returns only counts for accepted, non-test reports, and every count (the total and each sub-count) is NULL below 3. Behaviour test: `supabase/tests/witness_site_month.sql` (rolls back, keeps nothing). Repo guard: `web/tests/supabase-view.test.ts`.
